@@ -1,0 +1,167 @@
+#include "annotationsframe.h"
+#include "ui_annotationsframe.h"
+#include "../annotation.h"
+#include "../coordinates.h"
+#include <QMenu>
+
+AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
+  ui(new Ui::AnnotationsFrame),
+  currentLayer(-1),
+  currentRow(-1)
+{
+  ui->setupUi(this);
+  ui->annotationsTableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+
+  contextMenu = new QMenu(this);
+  contextMenu->addAction("Delete Selected...",this,&AnnotationsFrame::deleteSelected);
+
+  connect(ui->layerBox,&QComboBox::currentIndexChanged,this,&AnnotationsFrame::layerChanged);
+  connect(ui->annotationsTableWidget,&QTableWidget::customContextMenuRequested,this,&AnnotationsFrame::contextMenuRequested);
+  connect(ui->annotationsTableWidget,&QTableWidget::cellChanged,this,&AnnotationsFrame::cellChanged);
+  connect(ui->annotationsTableWidget,&QTableWidget::cellClicked,this,&AnnotationsFrame::cellClicked);
+
+}
+
+AnnotationsFrame::~AnnotationsFrame()
+{
+  delete ui;
+}
+
+void AnnotationsFrame::setAnnotations(Annotations* a)
+{
+  annotations = a;
+  update();
+}
+
+void AnnotationsFrame::update()
+{
+  QSignalBlocker block(ui->layerBox);
+  int layer = ui->layerBox->currentIndex();
+  ui->layerBox->clear();
+  for (size_t index=0;index<annotations->getLayerCount();++index)
+  {
+    ui->layerBox->addItem(annotations->getLayer(index).getName());
+  }
+  if (layer >= 0 && layer < annotations->getLayerCount())
+  {
+    ui->layerBox->setCurrentIndex(layer);
+  }
+  layerChanged();
+}
+
+
+
+
+void AnnotationsFrame::contextMenuRequested(const QPoint &pos)
+{
+  contextMenu->popup(ui->annotationsTableWidget->mapToGlobal(pos));
+}
+
+void AnnotationsFrame::layerChanged()
+{
+  QSignalBlocker block(ui->annotationsTableWidget);
+  emit annotationSelected(-1,-1);
+  ui->annotationsTableWidget->clearContents();
+  currentLayer = ui->layerBox->currentIndex();
+  if (currentLayer >= 0)
+  {
+    const AnnotationLayer& layer = annotations->getLayer(currentLayer);
+    ui->annotationsTableWidget->setRowCount(layer.getAnnotations().size());
+    int row = 0;
+    for (const Annotation& a : layer.getAnnotations())
+    {
+      ui->annotationsTableWidget->setItem(row,0,new QTableWidgetItem(QString::number(a.getX())));
+      ui->annotationsTableWidget->setItem(row,1,new QTableWidgetItem(QString::number(a.getY())));
+      ui->annotationsTableWidget->setItem(row,2,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().x,1)):""));
+      ui->annotationsTableWidget->setItem(row,3,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().y,1)):""));
+      ui->annotationsTableWidget->setItem(row,4,new QTableWidgetItem(a.getText()));
+      ++row;
+    }
+    currentRow = -1;
+    emit annotationSelected(-1,-1);
+  }
+}
+
+void AnnotationsFrame::deleteSelected()
+{
+  if (currentLayer >= 0)
+  {
+    emit annotationSelected(-1,-1);
+    std::vector<Annotation> list;
+    int row = 0;
+    for (const Annotation& a : annotations->getLayer(currentLayer).getAnnotations())
+    {
+      if (!ui->annotationsTableWidget->selectionModel()->isRowSelected(row))
+      {
+        list.push_back(a);
+      }
+      ++row;
+    }
+    annotations->getLayer(currentLayer).setAnnotations(list);
+    emit annotationsChanged();
+    update();
+  }
+}
+
+void AnnotationsFrame::cellChanged(int row, int col)
+{
+  if (currentLayer >= 0)
+  {
+    QString s = ui->annotationsTableWidget->item(row,col)->text();
+    Annotation& a = annotations->getLayer(currentLayer).getAnnotation(row);
+    switch (col)
+    {
+      case 0:
+        a.setX(s.toInt());
+        break;
+      case 1:
+        a.setY(s.toInt());
+        break;
+      case 2:
+        if (s.isEmpty())
+        {
+          QString s1 = ui->annotationsTableWidget->item(row,col+1)->text();
+          if (s1.isEmpty())
+          {
+            a.setCoordinate(std::optional<WorldCoordinate>());
+          }
+        }
+        else
+        {
+          WorldCoordinate w = a.getCoordinate().value_or(WorldCoordinate());
+          w.x = coordinates::angleFromString(s.toStdString());
+          a.setCoordinate(w);
+        }
+        break;
+      case 3:
+        if (s.isEmpty())
+        {
+          QString s1 = ui->annotationsTableWidget->item(row,col-1)->text();
+          if (s1.isEmpty())
+          {
+            a.setCoordinate(std::optional<WorldCoordinate>());
+          }
+        }
+        else
+        {
+          WorldCoordinate w = a.getCoordinate().value_or(WorldCoordinate());
+          w.y = coordinates::angleFromString(s.toStdString());
+          a.setCoordinate(w);
+        }
+        break;
+      case 4:
+        a.setText(s);
+        break;
+    }
+    emit annotationsChanged();
+  }
+}
+
+void AnnotationsFrame::cellClicked(int row, int /*col*/)
+{
+  if (currentLayer >= 0)
+  {
+    currentRow = row;
+    emit annotationSelected(currentLayer,row);
+  }
+}

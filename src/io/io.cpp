@@ -1,0 +1,303 @@
+#include "annotationiohandler.h"
+#include "imageiofactory.h"
+#include "json.hpp"
+#include "../project.h"
+#include <spdlog/spdlog.h>
+#include <QDir>
+#include <QFileInfo>
+#include <QSettings>
+#include <fstream>
+#include <memory>
+
+extern const char* appLogger;
+
+namespace io {
+
+std::unique_ptr<Project> create(const QString& name, const QString& imageFilename)
+{
+  std::unique_ptr<Project> project;
+  ImageIOHandler* handler = ImageIOFactory::getInstance()->getHandler(imageFilename);
+  if (handler)
+  {
+    QImage img = handler->readImage();
+    if (!img.isNull())
+    {
+      project = std::make_unique<Project>(name);
+      ImageMetadata data = handler->readMetadata();
+      project->setImage(imageFilename,img,data);
+    }
+    else
+    {
+      spdlog::get(appLogger)->warn("Failed to read image: "+imageFilename.toStdString());
+    }
+  }
+  else
+  {
+    spdlog::get(appLogger)->warn("Unknown image format: "+imageFilename.toStdString());
+  }
+  return project;
+}
+
+nlohmann::json write(const Annotations& annotations)
+{
+  nlohmann::json json;
+  nlohmann::json jlayers;
+  for (size_t i=0;i<annotations.getLayerCount();++i)
+  {
+    auto& l = annotations.getLayer(i);
+    nlohmann::json jl;
+    jl["name"] = l.getName().toStdString();
+    nlohmann::json ja;
+    for (const auto& a : l.getAnnotations())
+    {
+      nlohmann::json jan;
+      jan["x"] = a.getX();
+      jan["y"] = a.getY();
+      jan["text"] = a.getText().toStdString();
+      jan["notes"] = a.getNotes().toStdString();
+      if (a.getXOffsetText().has_value())
+      {
+        jan["xoffsettext"] = a.getXOffsetText().value();
+      }
+      if (a.getYOffsetText().has_value())
+      {
+        jan["yoffsettext"] = a.getYOffsetText().value();
+      }
+      if (a.getCoordinate().has_value())
+      {
+        nlohmann::json jc;
+        jc["x"] = a.getCoordinate().value().x;
+        jc["y"] = a.getCoordinate().value().y;
+        jan["coordinate"] = jc;
+      }
+      ja.push_back(jan);
+    }
+    jl["annotations"] = ja;
+    jlayers.push_back(jl);
+  }
+  json["layers"] = jlayers;
+  return json;
+}
+
+nlohmann::json write(const ImageMetadata& data)
+{
+  nlohmann::json json;
+  nlohmann::json ji;
+  for (const auto& [key,entry] : data.getEntries())
+  {
+    nlohmann::json jd;
+    jd["key"] = key.toStdString();
+    jd["value"] = entry.value.toStdString();
+    jd["comment"] = entry.comment.toStdString();
+    ji.push_back(jd);
+  }
+  json["data"] = ji;
+  nlohmann::json jh;
+  for (const auto& hist : data.getHistory())
+  {
+    jh.push_back(hist.toStdString());
+  }
+  json["history"] = jh;
+  return json;
+}
+
+bool write(const QString& filename, const Project* project)
+{
+  bool purejson = filename.endsWith(".json");
+  nlohmann::json json;
+  json["name"] = project->getName().toStdString();
+  json["annotations"] = write(project->getAnnotations());
+  nlohmann::json ji;
+  ji["filename"] = project->getImageFilename().toStdString();
+  ji["imagemetadata"] = write(project->getImageMetadata());
+  auto img = project->getImage();
+  ji["width"] = img.width();
+  ji["height"] = img.height();
+  ji["format"] = img.format();
+  ji["bytesperline"] = img.bytesPerLine();
+  if (purejson)
+  {
+    QFileInfo pinfo(filename);
+    QFileInfo finfo(filename);
+    QString imagefilename = pinfo.absolutePath() + "/" + finfo.fileName();
+    if (imagefilename != project->getImageFilename())
+    {
+      QFile::copy(project->getImageFilename(),imagefilename);
+      ji["filename"] = imagefilename.toStdString();
+    }
+  }
+  else
+  {
+    std::vector<uint8_t> data;
+    data.resize(img.sizeInBytes());
+    memcpy(data.data(),img.bits(),img.sizeInBytes());
+    ji["pixels"] = nlohmann::json::binary(data,128);
+  }
+  json["image"] = ji;
+  if (purejson)
+  {
+    std::ofstream s(filename.toStdString());
+    if (!s.fail())
+    {
+      s << std::setw(2) << json;
+      s.close();
+      return true;
+    }
+  }
+  else
+  {
+    std::ofstream s(filename.toStdString(),std::ios::binary);
+    if (!s.fail())
+    {
+      auto v = nlohmann::json::to_bson(json);
+      s.write((const char*)v.data(),v.size());
+      s.close();
+      return true;
+    }
+  }
+  return false;
+
+}
+
+
+
+void read(const nlohmann::json& json, Annotations& annotations)
+{
+  Annotations a;
+  if (json.contains("layers"))
+  {
+    a.clear();
+    for (auto& jl : json.at("layers"))
+    {
+      AnnotationLayer layer;
+      layer.setName(QString::fromStdString(jl.value("name","Layer")));
+      if (jl.contains("annotations"))
+      {
+        for (auto& ja : jl.at("annotations"))
+        {
+          int x = ja.value("x",-1);
+          int y = ja.value("y",-1);
+          std::string txt = ja.value("text","");
+          Annotation a(x,y,QString::fromStdString(txt));
+          std::string notes = ja.value("notes","");
+          a.setNotes(QString::fromStdString(notes));
+          if (ja.contains("xoffsettext"))
+          {
+            a.setXOffsetText(std::optional<int>(ja.at("xoffsettext").get<int>()));
+          }
+          if (ja.contains("yoffsettext"))
+          {
+            a.setYOffsetText(std::optional<int>(ja.at("yoffsettext").get<int>()));
+          }
+          if (ja.contains("coordinate"))
+          {
+            const auto& jc = ja.at("coordinate");
+            WorldCoordinate c;
+            c.x = jc.value("x",0.0);
+            c.y = jc.value("y",0.0);
+            a.setCoordinate(c);
+          }
+          layer.addAnnotation(a);
+        }
+      }
+      a.addLayer(layer);
+    }
+  }
+  annotations = a;
+}
+
+ImageMetadata readImageMetadata(const nlohmann::json& json)
+{
+  ImageMetadata data;
+  if (json.contains("data"))
+  {
+    std::map<QString,ImageMetadata::Entry> entries;
+    for (const auto& j : json.at("data"))
+    {
+      QString key = QString::fromStdString(j.value("key",""));
+      if (!key.isEmpty())
+      {
+        ImageMetadata::Entry entry;
+        entry.value = QString::fromStdString(j.value("value",""));
+        entry.comment = QString::fromStdString(j.value("comment",""));
+        entries[key] = entry;
+      }
+    }
+    data.setEntries(entries);
+  }
+  return data;
+}
+
+std::unique_ptr<Project> read(const QString& filename)
+{
+  if (!std::filesystem::exists(filename.toStdString()))
+  {
+    spdlog::get(appLogger)->warn("Project not found: "+filename.toStdString());
+    return std::unique_ptr<Project>();
+  }
+  bool purejson = filename.endsWith(".json");
+  nlohmann::json json;
+  if (purejson)
+  {
+    std::ifstream is(filename.toStdString());
+    json = nlohmann::json::parse(is);
+    is.close();
+  }
+  else
+  {
+    std::ifstream is(filename.toStdString(),std::ios::binary);
+    json = nlohmann::json::from_bson(is);
+    is.close();
+  }
+  try
+  {
+    QString name = QString::fromStdString(json.at("name").get<std::string>());
+    auto project = std::make_unique<Project>(name);
+    if (json.contains("annotations"))
+    {
+      read(json.at("annotations"),project->getAnnotations());
+    }
+    if (json.contains("image"))
+    {
+      const auto& ji = json["image"];
+      QString imageFilename = QString::fromStdString(ji.value("filename",""));
+      ImageMetadata metadata;
+      if (ji.contains("imagemetadata"))
+      {
+        metadata = readImageMetadata(ji.at("imagemetadata"));
+      }
+      if (purejson)
+      {
+        ImageIOHandler* handler = ImageIOFactory::getInstance()->getHandler(imageFilename);
+        if (handler)
+        {
+          QImage img = handler->readImage();
+          if (!img.isNull())
+          {
+            ImageMetadata data = handler->readMetadata();
+            project->setImage(imageFilename,img,metadata);
+          }
+        }
+      }
+      else
+      {
+        int w = ji.value("width",0);
+        int h = ji.value("height",0);
+        int fmt = ji.value("format",QImage::Format_Grayscale8);
+        int bytesPerLine = ji.value("bytesperline",0);
+        const auto& jp = ji["pixels"];
+        QImage img(jp.get_binary().data(),w,h,bytesPerLine,QImage::Format(fmt));
+        project->setImage(imageFilename,img,metadata);
+      }
+      return project;
+    }
+  }
+  catch (const std::exception& ex)
+  {
+    spdlog::get(appLogger)->warn("Failed to open project: "+std::string(ex.what()));
+  }
+  return std::unique_ptr<Project>();
+}
+
+
+} // namespace io

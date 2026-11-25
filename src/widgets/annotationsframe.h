@@ -1,0 +1,43 @@
+#ifndef ANNOTATIONSFRAME_H
+#define ANNOTATIONSFRAME_H
+
+#include <QFrame>
+
+class Annotations;
+class QMenu;
+
+namespace Ui {
+class AnnotationsFrame;
+}
+
+class AnnotationsFrame : public QFrame
+{
+  Q_OBJECT
+public:
+  explicit AnnotationsFrame(QWidget *parent = nullptr);
+  ~AnnotationsFrame();
+
+  void setAnnotations(Annotations* a);
+
+  void update();
+
+signals:
+  void annotationsChanged();
+  void annotationSelected(int layer, int row);
+
+private:
+  void contextMenuRequested(const QPoint &pos);
+  void layerChanged();
+  void deleteSelected();
+  void cellChanged(int row, int col);
+  void cellClicked(int row, int col);
+  // void notesChanged();
+
+  Ui::AnnotationsFrame *ui;
+  Annotations* annotations;
+  QMenu* contextMenu;
+  int currentLayer;
+  int currentRow;
+};
+
+#endif // ANNOTATIONSFRAME_H

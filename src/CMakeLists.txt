@@ -1,0 +1,70 @@
+
+add_executable(viewer
+  annotatedimage.cpp annotatedimage.h
+  annotation.h annotation.cpp
+  coordinates.h coordinates.cpp
+  imagemetadata.cpp imagemetadata.h
+  main.cpp
+  mainwindow.cpp mainwindow.h mainwindow.ui
+  palettefactory.h palettefactory.cpp
+  resources.qrc
+  settings.h settings.cpp
+  structs.cpp structs.h
+  analyze/bodycoordinates.h analyze/bodycoordinates.cpp
+  dialogs/aboutdialog.cpp dialogs/aboutdialog.h dialogs/aboutdialog.ui
+  dialogs/annotationdialog.h dialogs/annotationdialog.cpp dialogs/annotationdialog.ui
+  dialogs/configurationdialog.h dialogs/configurationdialog.cpp dialogs/configurationdialog.ui
+  io/annotationiohandler.h io/annotationiohandler.cpp
+  io/annotationjsonio.h io/annotationjsonio.cpp
+  io/fitsio.h io/fitsio.cpp
+  io/imageiofactory.cpp io/imageiofactory.h
+  io/imageiohandler.cpp io/imageiohandler.h
+  io/io.h io/io.cpp
+  io/json.hpp io/json_fwd.hpp
+  io/qtimageio.h io/qtimageio.cpp
+  widgets/annotationframe.h widgets/annotationframe.cpp widgets/annotationframe.ui
+  widgets/annotationsframe.h widgets/annotationsframe.cpp widgets/annotationsframe.ui
+  widgets/displaycontrolframe.h widgets/displaycontrolframe.cpp widgets/displaycontrolframe.ui
+  widgets/displayframe.cpp widgets/displayframe.h widgets/displayframe.ui
+  widgets/imagewidget.cpp widgets/imagewidget.h
+  widgets/logframe.cpp widgets/logframe.h widgets/logframe.ui
+  widgets/metadatatablewidget.cpp widgets/metadatatablewidget.h widgets/metadatatablewidget.ui
+  project.h project.cpp
+  dialogs/newprojectdialog.h dialogs/newprojectdialog.cpp dialogs/newprojectdialog.ui
+)
+
+target_compile_definitions(viewer PRIVATE ${VIEWER_DEF})
+
+target_link_libraries(viewer
+  PRIVATE astrodb-guiqt
+  PRIVATE astrodb::astrodb-base
+  PRIVATE PkgConfig::EIGEN3
+  PRIVATE spdlog::spdlog
+  PRIVATE pthread
+  PRIVATE z
+  PRIVATE PkgConfig::QWT
+  PRIVATE Qt::Sql
+  PRIVATE Qt::Xml
+  PRIVATE Qt::Widgets
+  PRIVATE Qt::Concurrent
+)
+
+if (CCFITS_FOUND)
+  target_link_libraries(viewer
+    PRIVATE PkgConfig::CCFITS
+    )
+endif()
+
+if (CFITSIO_FOUND)
+#  target_compile_definitions(capture PRIVATE -DHAVE_CFITSIO)
+  target_link_libraries(viewer
+    PUBLIC PkgConfig::CFITSIO
+    )
+endif()
+
+if (EXIV2_FOUND)
+  target_link_libraries(viewer
+    PRIVATE PkgConfig::EXIV2
+  )
+endif()
+

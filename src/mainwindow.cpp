@@ -1,0 +1,382 @@
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
+#include "annotation.h"
+#include "settings.h"
+#include "analyze/bodycoordinates.h"
+#include "dialogs/aboutdialog.h"
+#include "dialogs/annotationdialog.h"
+#include "dialogs/configurationdialog.h"
+#include "dialogs/newprojectdialog.h"
+#include "io/annotationiohandler.h"
+#include "io/io.h"
+#include "io/qtimageio.h"
+#include "widgets/annotationframe.h"
+#include "widgets/annotationsframe.h"
+#include "widgets/displaycontrolframe.h"
+#include "widgets/displayframe.h"
+#include "widgets/imagewidget.h"
+#include "widgets/logframe.h"
+#include "widgets/metadatatablewidget.h"
+#include <astrodb/database.h>
+#include <astrodb/settings.h>
+#include <astrodb-guiqt/databasedialog.h>
+#include <astrodb-guiqt/dbinfodialog.h>
+#include <spdlog/spdlog.h>
+#include <QDockWidget>
+#include <QFileDialog>
+#include <QMenu>
+#include <QMessageBox>
+#include <QSettings>
+
+extern void configureLoggers();
+
+MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
+  ui(new Ui::MainWindow),
+  databaseDialog(nullptr)
+{
+  ui->setupUi(this);
+  displayFrame = new DisplayFrame(ui->displayWidget);
+  imageWidget = new ImageWidget(displayFrame);
+  displayFrame->setWidget(imageWidget);
+  ui->displayWidgetLayout->addWidget(displayFrame,1);
+
+  setupDisplayControlDock();
+  setupAnnotationsDock();
+  setupAnnotationDock();
+  setupMetadataTableDock();
+  setupLoggingDock();
+
+  imageContextMenu = new QMenu(this);
+  imageContextMenu->addAction("Annotate...",this,&MainWindow::annotate);
+
+  connect(imageWidget,&ImageWidget::requestContextMenu,this,&MainWindow::showImageContextMenu);
+  connect(annotationFrame,&AnnotationFrame::annotationChanged,this,[this](){ imageWidget->update(); });
+  connect(annotationsFrame,&AnnotationsFrame::annotationsChanged,this,[this](){ imageWidget->update(); });
+  connect(annotationsFrame,&AnnotationsFrame::annotationSelected,this,&MainWindow::annotationSelected);
+  connect(displayControlWidget,&DisplayControlFrame::scale,this,[=](int s){ displayFrame->setScale(s);});
+  connect(displayControlWidget,&DisplayControlFrame::brighten,this,[=](int v){ displayFrame->setBrightness(v); });
+  connect(ui->actionNew_Project,&QAction::triggered,this,&MainWindow::create);
+  connect(ui->actionOpen,&QAction::triggered,this,&MainWindow::open);
+  connect(ui->actionSave,&QAction::triggered,this,&MainWindow::save);
+  connect(ui->actionSave_As,&QAction::triggered,this,&MainWindow::saveAs);
+  connect(ui->actionExport,&QAction::triggered,this,&MainWindow::exportToImage);
+  connect(ui->actionQuit,&QAction::triggered,this,&MainWindow::close);
+  connect(ui->actionPreferences,&QAction::triggered,this,&MainWindow::preferences);
+  connect(ui->actionBody_Coordinates,&QAction::triggered,this,&MainWindow::fitBodyCoordinates);
+  connect(ui->actionDatabase,&QAction::triggered,this,&MainWindow::openDatabaseDialog);
+  connect(ui->actionDatabase_Info,&QAction::triggered,this,&MainWindow::showDatabaseInfo);
+  connect(ui->actionAbout,&QAction::triggered,this,&MainWindow::about);
+  connect(ui->actionAbout_Qt,&QAction::triggered,this,&MainWindow::aboutQt);
+
+  QSettings settings;
+  if (!settings.value(settings::startup_maximized,settings::startup_maximized_value).toBool())
+  {
+    if (settings.contains(settings::mainwindow_state))
+    {
+      restoreState(settings.value(settings::mainwindow_state).toByteArray());
+    }
+    if (settings.contains(settings::mainwindow_geometry))
+    {
+      restoreGeometry(settings.value(settings::mainwindow_geometry).toByteArray());
+    }
+  }
+  displayFrame->setScale(displayControlWidget->getScale());
+
+}
+
+MainWindow::~MainWindow()
+{
+  QSettings settings;
+  if (!settings.value(settings::startup_maximized,settings::startup_maximized_value).toBool())
+  {
+    settings.setValue(settings::mainwindow_state,saveState());
+    settings.setValue(settings::mainwindow_geometry,saveGeometry());
+  }
+  delete ui;
+}
+
+QTextEdit* MainWindow::getBrowser()
+{
+  return logFrame->getBrowser();
+}
+
+
+
+void MainWindow::setupAnnotationsDock()
+{
+  QDockWidget *dockWidget = new QDockWidget(tr("Annotations"), this);
+  dockWidget->setObjectName("annotations");
+  dockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
+  annotationsFrame = new AnnotationsFrame();
+  addDockWidget(Qt::RightDockWidgetArea,dockWidget);
+  dockWidget->setWidget(annotationsFrame);
+  ui->menuWindow->addAction(dockWidget->toggleViewAction());
+  dockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F2));
+}
+
+void MainWindow::setupAnnotationDock()
+{
+  QDockWidget *dockWidget = new QDockWidget(tr("Annotation"), this);
+  dockWidget->setObjectName("annotation");
+  dockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
+  annotationFrame = new AnnotationFrame();
+  addDockWidget(Qt::RightDockWidgetArea,dockWidget);
+  dockWidget->setWidget(annotationFrame);
+  ui->menuWindow->addAction(dockWidget->toggleViewAction());
+  dockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F3));
+}
+
+void MainWindow::setupDisplayControlDock()
+{
+  QDockWidget *displayDockWidget = new QDockWidget(tr("Display Control"), this);
+  displayDockWidget->setObjectName("display");
+  displayDockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
+  displayControlWidget = new DisplayControlFrame();
+  addDockWidget(Qt::LeftDockWidgetArea,displayDockWidget);
+  displayDockWidget->setWidget(displayControlWidget);
+  ui->menuWindow->addAction(displayDockWidget->toggleViewAction());
+  displayDockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F1));
+}
+
+void MainWindow::setupMetadataTableDock()
+{
+  QDockWidget *metadataTableDockWidget = new QDockWidget(tr("Metadata"), this);
+  metadataTableDockWidget->setObjectName("metadata");
+  metadataTableDockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
+  metadataTableWidget = new MetadataTableWidget();
+  addDockWidget(Qt::LeftDockWidgetArea,metadataTableDockWidget);
+  metadataTableDockWidget->setWidget(metadataTableWidget);
+  ui->menuWindow->addAction(metadataTableDockWidget->toggleViewAction());
+  metadataTableDockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F4));
+}
+
+void MainWindow::setupLoggingDock()
+{
+  QDockWidget *dockWidget = new QDockWidget(tr("Log Console"), this);
+  dockWidget->setObjectName("logconsole");
+  dockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
+  logFrame = new LogFrame();
+  addDockWidget(Qt::BottomDockWidgetArea,dockWidget);
+  dockWidget->setWidget(logFrame);
+  ui->menuWindow->addAction(dockWidget->toggleViewAction());
+  dockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F10));
+}
+
+void MainWindow::enableMenus()
+{
+  ui->actionBody_Coordinates->setEnabled(project.get());
+  ui->actionSave->setEnabled(project.get());
+  ui->actionSave_As->setEnabled(project.get());
+}
+
+void MainWindow::create()
+{
+  NewProjectDialog* d = new NewProjectDialog(this);
+  if (d->exec())
+  {
+    QApplication::setOverrideCursor(Qt::BusyCursor);
+    project = io::create(d->getName(),d->getImageFilename());
+    QApplication::restoreOverrideCursor();
+    if (project)
+    {
+      displayFrame->displayProject(project.get());
+      annotationsFrame->setAnnotations(&project->getAnnotations());
+      metadataTableWidget->setData(project->getImageMetadata());
+    }
+    else
+    {
+      QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to create the project!");
+    }
+    enableMenus();
+  }
+  d->deleteLater();
+}
+
+void MainWindow::open()
+{
+  QString path = QSettings().value(settings::io_project_path,settings::io_project_path_value).toString();
+  QString filter = QSettings().value(settings::io_project_filter,"").toString();
+  QString fn = QFileDialog::getOpenFileName(this,QApplication::applicationDisplayName(),path,Project::filename_filter,&filter);
+  if (!fn.isNull())
+  {
+    QSettings().setValue(settings::io_project_filter,filter);
+    QFileInfo info(fn);
+    QSettings().setValue(settings::io_project_path,info.absolutePath());
+    QApplication::setOverrideCursor(Qt::BusyCursor);
+    project = io::read(fn);
+    QApplication::restoreOverrideCursor();
+    enableMenus();
+    if (!project)
+    {
+      QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to open the project!");
+      return;
+    }
+    displayFrame->displayProject(project.get());
+    annotationsFrame->setAnnotations(&project->getAnnotations());
+    metadataTableWidget->setData(project->getImageMetadata());
+  }
+}
+
+void MainWindow::save()
+{
+  if (project)
+  {
+    QString filename = project->getFilename();
+    if (filename.isEmpty())
+    {
+      saveAs();
+      return;
+    }
+    if (io::write(filename,project.get()))
+    {
+      ui->statusbar->showMessage("Written data to file...",QSettings().value(settings::log_message_timeout,settings::log_message_timeout_value).toInt());
+    }
+    else
+    {
+      QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to write data!");
+    }
+  }
+}
+
+void MainWindow::saveAs()
+{
+  if (project)
+  {
+    QString path = QSettings().value(settings::io_project_path,settings::io_project_path_value).toString();
+    QString filter = QSettings().value(settings::io_project_filter,"").toString();
+    QString fn = QFileDialog::getSaveFileName(this,QApplication::applicationDisplayName(),path,Project::filename_filter,&filter);
+    if (!fn.isNull())
+    {
+      QSettings().setValue(settings::io_project_filter,filter);
+      QFileInfo info(fn);
+      QSettings().setValue(settings::io_project_path,info.absolutePath());
+      project->setFilename(fn);
+      if (io::write(fn,project.get()))
+      {
+        ui->statusbar->showMessage("Written data to file...",QSettings().value(settings::log_message_timeout,settings::log_message_timeout_value).toInt());
+      }
+      else
+      {
+        QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to write data!");
+      }
+    }
+  }
+}
+
+void MainWindow::exportToImage()
+{
+  QString path = QSettings().value(settings::io_image_path,settings::io_image_path_value).toString();
+  QString fn = QFileDialog::getSaveFileName(this,QApplication::applicationDisplayName(),path,QtImageIO::getFilenameFilter());
+  if (!fn.isNull())
+  {
+    QFileInfo info(fn);
+    QSettings().setValue(settings::io_image_path,info.absolutePath());
+    QImage img = imageWidget->renderToImage();
+    if (img.save(fn))
+    {
+      ui->statusbar->showMessage("Exported image to file...",QSettings().value(settings::log_message_timeout,settings::log_message_timeout_value).toInt());
+    }
+    else
+    {
+      QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to export image!");
+    }
+  }
+}
+
+void MainWindow::preferences()
+{
+  ConfigurationDialog *dlg = new ConfigurationDialog(this);
+  int ret = dlg->exec();
+  if (ret > 0)
+  {
+    dlg->commit();
+    configureLoggers();
+    QSettings settings;
+    QString driver = settings.value(astrodb::settings::database_driver,astrodb::settings::database_driver_value).toString();
+    QString path = settings.value(astrodb::settings::database_name,astrodb::settings::database_name_value).toString();
+    QString user = settings.value(astrodb::settings::database_user,astrodb::settings::database_user_value).toString();
+    QString passwd = settings.value(astrodb::settings::database_passwd,astrodb::settings::database_passwd_value).toString();
+    astrodb::Database::connect(driver.toStdString(),path.toStdString(),user.toStdString(),passwd.toStdString());
+  }
+  delete dlg;
+}
+
+void MainWindow::fitBodyCoordinates()
+{
+  std::vector<std::pair<int,int>> xy;
+  std::vector<std::pair<double,double>> lb;
+  for (const Annotation& a : project->getAnnotations().getLayer(0).getAnnotations())
+  {
+    if (a.getCoordinate().has_value())
+    {
+      xy.push_back(std::make_pair(a.getX(),a.getY()));
+      lb.push_back(std::make_pair(a.getCoordinate().value().x,a.getCoordinate().value().y));
+    }
+  }
+  BodyCoordinates bc;
+  bc.fitScale(xy,lb,project->getImage().width(),project->getImage().height());
+}
+
+
+void MainWindow::openDatabaseDialog()
+{
+  if (!databaseDialog)
+  {
+    databaseDialog = new DatabaseDialog(this);
+  }
+  databaseDialog->refresh();
+  databaseDialog->exec();
+}
+
+void MainWindow::showDatabaseInfo()
+{
+  DBInfoDialog* db = new DBInfoDialog(this);
+  db->exec();
+  db->deleteLater();
+}
+
+void MainWindow::about()
+{
+  AboutDialog().exec();
+}
+
+void MainWindow::aboutQt()
+{
+  QMessageBox::aboutQt(this);
+}
+
+
+
+void MainWindow::showImageContextMenu(QPoint ipos, QPoint mpos)
+{
+  lastImagePos = ipos;
+  imageContextMenu->popup(mpos);
+}
+
+void MainWindow::annotate()
+{
+  Annotation a(lastImagePos.x(),lastImagePos.y(),"");
+  AnnotationDialog* d = new AnnotationDialog(a,this);
+  if (d->exec())
+  {
+    a.setText(d->getText());
+    a.setNotes(d->getNotes());
+    a.setCoordinate(d->getCoordinate());
+    project->getAnnotations().addAnnotation(0,a);
+    annotationsFrame->update();
+  }
+  d->deleteLater();
+}
+
+void MainWindow::annotationSelected(int layer, int row)
+{
+  if (layer < 0 || row < 0)
+  {
+    annotationFrame->setAnnotation(nullptr);
+  }
+  else
+  {
+    Annotation* a = &project->getAnnotations().getLayer(layer).getAnnotation(row);
+    annotationFrame->setAnnotation(a);
+  }
+}

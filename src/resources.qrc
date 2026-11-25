@@ -1,0 +1,35 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resources/icons22/camera-photo.png</file>
+        <file>resources/icons22/network-connect.png</file>
+        <file>resources/icons22/process-stop.png</file>
+        <file>resources/icons22/run.png</file>
+        <file>resources/icons22/media-playback-start.png</file>
+        <file>resources/icons22/media-playback-stop.png</file>
+        <file>resources/icons22/media-record.png</file>
+        <file>resources/icons22/configure.png</file>
+        <file>resources/icons22/document-properties.png</file>
+        <file>resources/icons22/folder-development.png</file>
+        <file>resources/about_icon.png</file>
+        <file>resources/icons22/application-x-kdenlivetitle.png</file>
+        <file>resources/icons22/document-save.png</file>
+        <file>resources/icons22/edit-clear-list.png</file>
+        <file>resources/icons22/view-process-all.png</file>
+        <file>resources/icons22/video-display.png</file>
+        <file>resources/icons22/adjustcurves.png</file>
+        <file>resources/icons22/edit-clear.png</file>
+        <file>resources/icons22/lensdistortion.png</file>
+        <file>resources/icons22/games-difficult.png</file>
+        <file>resources/icons22/image-filter.png</file>
+        <file>resources/icons22/configure-camera.png</file>
+        <file>resources/splashscreen.png</file>
+        <file>resources/icons22/network-disconnect.png</file>
+        <file>resources/icons22/application-x-smb-server.png</file>
+        <file>resources/icons22/server-database.png</file>
+        <file>resources/icons22/view-pim-journal.png</file>
+        <file>resources/icons22/preferences-desktop-theme.png</file>
+        <file>resources/icons22/list-add.png</file>
+        <file>resources/icons22/list-remove.png</file>
+        <file>resources/icons22/document-open.png</file>
+    </qresource>
+</RCC>

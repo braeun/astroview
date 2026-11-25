@@ -1,0 +1,180 @@
+#include "annotation.h"
+
+Annotation::Annotation():
+  x(-1),
+  y(-1),
+  xOffsetText(10),
+  yOffsetText(-10)
+{
+}
+
+Annotation::Annotation(int x, int y, const QString& text):
+  x(x),
+  y(y),
+  text(text)
+{
+}
+
+int Annotation::getX() const
+{
+  return x;
+}
+
+void Annotation::setX(int v)
+{
+  x = v;
+}
+
+int Annotation::getY() const
+{
+  return y;
+}
+
+void Annotation::setY(int v)
+{
+  y = v;
+}
+
+QPoint Annotation::getPos() const
+{
+  return QPoint(x,y);
+}
+std::optional<int> Annotation::getXOffsetText() const
+{
+  return xOffsetText;
+}
+
+void Annotation::setXOffsetText(std::optional<int> v)
+{
+  xOffsetText = v;
+}
+
+std::optional<int> Annotation::getYOffsetText() const
+{
+  return yOffsetText;
+}
+
+void Annotation::setYOffsetText(std::optional<int> v)
+{
+  yOffsetText = v;
+}
+
+const QString& Annotation::getText() const
+{
+  return text;
+}
+
+void Annotation::setText(const QString& s)
+{
+  text = s;
+}
+
+const QString& Annotation::getNotes() const
+{
+  return notes;
+}
+
+void Annotation::setNotes(const QString& s)
+{
+  notes = s;
+}
+
+std::optional<WorldCoordinate> Annotation::getCoordinate() const
+{
+  return coordinate;
+}
+
+void Annotation::setCoordinate(std::optional<WorldCoordinate> c)
+{
+  coordinate = c;
+}
+
+
+
+
+
+
+
+
+
+AnnotationLayer::AnnotationLayer()
+{
+}
+
+AnnotationLayer::AnnotationLayer(const QString& name):
+  name(name)
+{
+}
+
+void AnnotationLayer::setName(const QString& s)
+{
+  name = s;
+}
+
+QString AnnotationLayer::getName() const
+{
+  return name;
+}
+
+void AnnotationLayer::addAnnotation(const Annotation& a)
+{
+  annotations.push_back(a);
+}
+
+const Annotation& AnnotationLayer::getAnnotation(size_t index) const
+{
+  return annotations.at(index);
+}
+
+Annotation& AnnotationLayer::getAnnotation(size_t index)
+{
+  return annotations.at(index);
+}
+
+const std::vector<Annotation>& AnnotationLayer::getAnnotations() const
+{
+  return annotations;
+}
+
+void AnnotationLayer::setAnnotations(const std::vector<Annotation>& a)
+{
+  annotations = a;
+}
+
+
+
+
+Annotations::Annotations()
+{
+  layers.push_back(AnnotationLayer("Layer 1"));
+}
+
+void Annotations::clear()
+{
+  layers.clear();
+}
+
+size_t Annotations::getLayerCount() const
+{
+  return layers.size();
+}
+
+AnnotationLayer& Annotations::getLayer(size_t index)
+{
+  return layers.at(index);
+}
+
+const AnnotationLayer& Annotations::getLayer(size_t index) const
+{
+  return layers.at(index);
+}
+
+void Annotations::addLayer(const AnnotationLayer &l)
+{
+  layers.push_back(l);
+}
+
+void Annotations::addAnnotation(size_t layer, const Annotation& a)
+{
+  layers.at(layer).addAnnotation(a);
+}
