@@ -1,8 +1,10 @@
 #include "mainwindow.h"
 #include "palettefactory.h"
 #include "settings.h"
+#ifdef HAVE_ASTRODB
 #include <astrodb/database.h>
 #include <astrodb/settings.h>
+#endif
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/daily_file_sink.h>
@@ -87,6 +89,7 @@ void setupLoggers()
 void createMainwindow()
 {
   QSettings settings;
+#ifdef HAVE_ASTRODB
   QString driver = settings.value(astrodb::settings::database_driver,astrodb::settings::database_driver_value).toString();
   QString path = settings.value(astrodb::settings::database_name,astrodb::settings::database_name_value).toString();
   QString user = settings.value(astrodb::settings::database_user,astrodb::settings::database_user_value).toString();
@@ -96,6 +99,7 @@ void createMainwindow()
   {
     QMessageBox::warning(nullptr,QApplication::applicationDisplayName(),"Failed to initialize database abckend!");
   }
+#endif
   mainwindow = new MainWindow;
   setupLoggers();
   spdlog::get(appLogger)->info("Starting application");

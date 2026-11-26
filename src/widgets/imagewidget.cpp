@@ -10,6 +10,7 @@
 #include <QSettings>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 ImageWidget::ImageWidget(QWidget *parent): QWidget(parent),
   project(nullptr),
@@ -193,6 +194,12 @@ void ImageWidget::paintEvent(QPaintEvent* /*event*/)
         break;
     }
     p.restore();
+    if (project && project->getBodyCoordinates())
+    {
+      p.save();
+      drawBodyGrid(p);
+      p.restore();
+    }
     p.save();
     for (size_t layer=0;layer<project->getAnnotations().getLayerCount();++layer)
     {
@@ -270,6 +277,51 @@ void ImageWidget::drawAnnotations(QPainter& p, int layer)
     p.drawEllipse(pt,1,1);
     pt += QPoint(a.getXOffsetText().value_or(dx),a.getYOffsetText().value_or(-dy));
     p.drawText(pt,a.getText());
+  }
+}
+
+void ImageWidget::drawBodyGrid(QPainter& p)
+{
+  p.setPen(Qt::green);
+  auto bc = project->getBodyCoordinates();
+  double delta = 5.0 * M_PI / 180.0;
+  for (double b=M_PI/2-delta;b>=-M_PI/2+delta;b-=delta)
+  {
+    double l = -M_PI;
+    auto last = bc->toXY(l,b);
+    bool lastvisible = bc->isVisible(l,b);
+    l += delta;
+    while (l <= M_PI)
+    {
+      auto xy = bc->toXY(l,b);
+      auto visible = bc->isVisible(l,b);
+      if (visible && lastvisible)
+      {
+        p.drawLine(last.first,last.second,xy.first,xy.second);
+      }
+      last = xy;
+      lastvisible = visible;
+      l += delta;
+    }
+  }
+  for (double l=-M_PI;l<=M_PI;l+=delta)
+  {
+    double b = M_PI / 2;
+    auto last = bc->toXY(l,b);
+    bool lastvisible = bc->isVisible(l,b);
+    b -= delta;
+    while (b >= -M_PI)
+    {
+      auto xy = bc->toXY(l,b);
+      auto visible = bc->isVisible(l,b);
+      if (visible && lastvisible)
+      {
+        p.drawLine(last.first,last.second,xy.first,xy.second);
+      }
+      last = xy;
+      lastvisible = visible;
+      b -= delta;
+    }
   }
 }
 

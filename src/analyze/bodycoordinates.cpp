@@ -5,6 +5,10 @@
 #include <iostream>
 #include <sstream>
 
+#undef eigen_assert
+#define eigen_assert(x) \
+if (!(x)) { throw (std::runtime_error("Put your message here")); }
+
 extern const char* analyseLogger;
 
 BodyCoordinates::BodyCoordinates():
@@ -13,6 +17,9 @@ BodyCoordinates::BodyCoordinates():
   r(1737400.0),
   xNeg(false),
   yNeg(false),
+  scale(1.0),
+  angle(0.0),
+  rms(0.0),
   m{{1,0,0},{0,1,0}}
 {
 }
@@ -47,7 +54,94 @@ void BodyCoordinates::setR(double v)
   r = v;
 }
 
-std::pair<double,double> BodyCoordinates::toXY(double l, double b)
+int BodyCoordinates::getImgWidth() const
+{
+  return imgWidth;
+}
+
+void BodyCoordinates::setImgWidth(int newImgWidth)
+{
+  imgWidth = newImgWidth;
+}
+
+int BodyCoordinates::getImgHeight() const
+{
+  return imgHeight;
+}
+
+void BodyCoordinates::setImgHeight(int newImgHeight)
+{
+  imgHeight = newImgHeight;
+}
+
+bool BodyCoordinates::getXNeg() const
+{
+  return xNeg;
+}
+
+void BodyCoordinates::setXNeg(bool newXNeg)
+{
+  xNeg = newXNeg;
+}
+
+bool BodyCoordinates::getYNeg() const
+{
+  return yNeg;
+}
+
+void BodyCoordinates::setYNeg(bool newYNeg)
+{
+  yNeg = newYNeg;
+}
+
+double BodyCoordinates::getScale() const
+{
+  return scale;
+}
+
+void BodyCoordinates::setScale(double newScale)
+{
+  scale = newScale;
+}
+
+double BodyCoordinates::getAngle() const
+{
+  return angle;
+}
+
+void BodyCoordinates::setAngle(double newAngle)
+{
+  angle = newAngle;
+}
+
+double BodyCoordinates::getRms() const
+{
+  return rms;
+}
+
+void BodyCoordinates::setRms(double newRms)
+{
+  rms = newRms;
+}
+
+const std::vector<std::vector<double>>& BodyCoordinates::getM() const
+{
+  return m;
+}
+
+void BodyCoordinates::setM(const std::vector<std::vector<double>>& v)
+{
+  if (m.size() == 2 && m[0].size() == 3 && m[1].size() == 3)
+  {
+    m = v;
+  }
+  else
+  {
+    throw std::runtime_error("Invalid matrix size");
+  }
+}
+
+std::pair<double,double> BodyCoordinates::toXY(double l, double b) const
 {
   auto xy = toXY0(l,b);
   double x = m[0][0] * xy.first + m[0][1] * xy.second + m[0][2];
@@ -57,7 +151,7 @@ std::pair<double,double> BodyCoordinates::toXY(double l, double b)
   return {x,y};
 }
 
-std::pair<double,double> BodyCoordinates::fromXY(double x, double y)
+std::pair<double,double> BodyCoordinates::fromXY(double x, double y) const
 {
   if (xNeg) x = x - imgWidth;
   if (yNeg) y *= -1;
@@ -72,25 +166,22 @@ std::pair<double,double> BodyCoordinates::fromXY(double x, double y)
   return {l,b};
 }
 
-void BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::vector<std::pair<double,double>>& lb, int w, int  h)
+bool BodyCoordinates::isVisible(double l, double b) const
+{
+  return sin(b0) * sin(b) + cos(b0) * cos(b) * cos(l-l0) >= 0;
+}
+
+bool BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::vector<std::pair<double,double>>& lb, int w, int  h)
 {
   imgWidth = w;
   imgHeight = h;
   xNeg = false;
   yNeg = false;
-  // scale = 1.0;
-  // scaleStddev = 0.0;
-  // x0 = 0;
-  // x0Stddev = 0;
-  // y0 = 0;
-  // y0Stddev = 0;
-  // a = 0;
-  // aStddev = 0;
   size_t npoints = std::min(screenxy.size(),lb.size());
   if (npoints < 3)
   {
     spdlog::get(analyseLogger)->warn("At least 3 points are required for fitting.");
-    return;
+    return false;
   }
   std::vector<std::pair<double,double>> xy;
   for (const auto& p : lb)
@@ -154,24 +245,17 @@ void BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::v
     os << "The solution is:\n" << x << std::endl;
     spdlog::get(analyseLogger)->info(os.str());
 
-    if (x.rows() == 6)
-    {
-      m[0][0] = x(0);
-      m[0][1] = x(1);
-      m[0][2] = x(2);
-      m[1][0] = x(3);
-      m[1][1] = x(4);
-      m[1][2] = x(5);
-    }
-    else
-    {
-      throw std::runtime_error("This should never happen but shit happens");
-    }
-    double a = atan2(m[1][0],m[0][0]);
-    double s = m[0][0] / cos(a);
+    m[0][0] = x(0);
+    m[0][1] = x(1);
+    m[0][2] = x(2);
+    m[1][0] = x(3);
+    m[1][1] = x(4);
+    m[1][2] = x(5);
+    angle = atan2(m[1][0],m[0][0]);
+    scale = m[0][0] / cos(angle);
     {
       std::ostringstream os;
-      os << "scale = " << s << " px/m   angle = " << a*180.0/M_PI << " deg";
+      os << "scale = " << scale << " px/m   angle = " << angle*180.0/M_PI << " deg";
       spdlog::get(analyseLogger)->info(os.str());
     }
     double sum = 0;
@@ -182,7 +266,7 @@ void BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::v
       double dy = screenxy[i].second - xy.second;
       sum += dx * dx + dy * dy;
     }
-    double rms = std::sqrt(sum/npoints);
+    rms = std::sqrt(sum/npoints);
     {
       std::ostringstream os;
       os << "rms = " << rms << " px/m";
@@ -194,12 +278,13 @@ void BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::v
     m[0][0] = 1; m[0][1] = 0; m[0][2] = 0;
     m[1][0] = 0; m[1][1] = 1; m[1][2] = 0;
   }
+  return true;
 }
 
 
 
 
-std::pair<double,double> BodyCoordinates::toXY0(double l, double b)
+std::pair<double,double> BodyCoordinates::toXY0(double l, double b) const
 {
   double x = r * cos(b) * sin(l-l0);
   double y = r * (cos(b0)*sin(b) - sin(b0)*cos(b)*cos(l-l0));

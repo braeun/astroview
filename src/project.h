@@ -3,8 +3,10 @@
 
 #include "annotation.h"
 #include "imagemetadata.h"
+#include "analyze/bodycoordinates.h"
 #include <QImage>
 #include <QString>
+#include <memory>
 
 class Project
 {
@@ -29,6 +31,10 @@ public:
 
   const Annotations& getAnnotations() const;
 
+  void setBodyCoordinates(std::unique_ptr<BodyCoordinates> c);
+
+  const BodyCoordinates* getBodyCoordinates() const;
+
   explicit operator bool() { return !image.isNull(); }
 
   static const char* suffix;
@@ -41,6 +47,7 @@ private:
   QImage image;
   ImageMetadata metadata;
   Annotations annotations;
+  std::unique_ptr<BodyCoordinates> bodyCoordinates;
 };
 
 #endif // PROJECT_H

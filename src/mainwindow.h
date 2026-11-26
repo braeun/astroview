@@ -46,6 +46,7 @@ private:
   void exportToImage();
   void preferences();
   void fitBodyCoordinates();
+  void showBodyCoordinatesFit();
   void openDatabaseDialog();
   void showDatabaseInfo();
   void about();

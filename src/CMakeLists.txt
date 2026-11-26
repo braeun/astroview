@@ -7,6 +7,7 @@ add_executable(viewer
   main.cpp
   mainwindow.cpp mainwindow.h mainwindow.ui
   palettefactory.h palettefactory.cpp
+  project.h project.cpp
   resources.qrc
   settings.h settings.cpp
   structs.cpp structs.h
@@ -14,6 +15,8 @@ add_executable(viewer
   dialogs/aboutdialog.cpp dialogs/aboutdialog.h dialogs/aboutdialog.ui
   dialogs/annotationdialog.h dialogs/annotationdialog.cpp dialogs/annotationdialog.ui
   dialogs/configurationdialog.h dialogs/configurationdialog.cpp dialogs/configurationdialog.ui
+  dialogs/newprojectdialog.h dialogs/newprojectdialog.cpp dialogs/newprojectdialog.ui
+  dialogs/textinfodialog.h dialogs/textinfodialog.cpp dialogs/textinfodialog.ui
   io/annotationiohandler.h io/annotationiohandler.cpp
   io/annotationjsonio.h io/annotationjsonio.cpp
   io/fitsio.h io/fitsio.cpp
@@ -29,15 +32,11 @@ add_executable(viewer
   widgets/imagewidget.cpp widgets/imagewidget.h
   widgets/logframe.cpp widgets/logframe.h widgets/logframe.ui
   widgets/metadatatablewidget.cpp widgets/metadatatablewidget.h widgets/metadatatablewidget.ui
-  project.h project.cpp
-  dialogs/newprojectdialog.h dialogs/newprojectdialog.cpp dialogs/newprojectdialog.ui
 )
 
 target_compile_definitions(viewer PRIVATE ${VIEWER_DEF})
 
 target_link_libraries(viewer
-  PRIVATE astrodb-guiqt
-  PRIVATE astrodb::astrodb-base
   PRIVATE PkgConfig::EIGEN3
   PRIVATE spdlog::spdlog
   PRIVATE pthread
@@ -48,6 +47,13 @@ target_link_libraries(viewer
   PRIVATE Qt::Widgets
   PRIVATE Qt::Concurrent
 )
+
+if (astrodb-guiqt_FOUND)
+  target_link_libraries(viewer
+    PRIVATE astrodb-guiqt
+    PRIVATE astrodb::astrodb-base
+  )
+endif()
 
 if (CCFITS_FOUND)
   target_link_libraries(viewer

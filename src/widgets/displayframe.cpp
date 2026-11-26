@@ -1,6 +1,7 @@
 #include "displayframe.h"
 #include "ui_displayframe.h"
 #include "imagewidget.h"
+#include "../coordinates.h"
 #include "../project.h"
 #include <QImageReader>
 #include <QMessageBox>
@@ -123,6 +124,12 @@ void DisplayFrame::cursorMoved(int x, int y)
     }
   }
   ui->cursorLabel->setText(txt);
+  if (project && project->getBodyCoordinates())
+  {
+    auto lb = project->getBodyCoordinates()->fromXY(x,y);
+    QString txt = "Lo: " + QString::fromStdString(coordinates::angleToString(lb.first)) + " La: " + QString::fromStdString(coordinates::angleToString(lb.second));
+    ui->coordinatesLabel->setText(txt);
+  }
 }
 
 void DisplayFrame::updateImageWidget()

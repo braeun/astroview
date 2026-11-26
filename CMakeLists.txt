@@ -54,8 +54,10 @@ set(CMAKE_AUTORCC ON)
 
 pkg_check_modules(QWT REQUIRED IMPORTED_TARGET Qt6Qwt6)
 
-find_package(astrodb REQUIRED)
-find_package(astrodb-guiqt REQUIRED)
+find_package(astrodb)
+if (astrodb_FOUND)
+  find_package(astrodb-guiqt)
+endif()
 
 pkg_check_modules(EIGEN3 REQUIRED IMPORTED_TARGET eigen3)
 
@@ -105,6 +107,10 @@ endif()
 
 if (EXIV2_FOUND)
   list(APPEND VIEWER_DEF -DHAVE_EXIV2)
+endif()
+
+if (astrodb-guiqt_FOUND)
+  list(APPEND VIEWER_DEF -DHAVE_ASTRODB)
 endif()
 
 # As moc files are generated in the binary dir, tell CMake

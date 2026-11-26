@@ -64,6 +64,7 @@ private:
   void drawCrossHair(QPainter& p);
   void drawGrid(QPainter& p);
   void drawAnnotations(QPainter& p, int layer);
+  void drawBodyGrid(QPainter& p);
 
   const Project* project;
   QImage image;

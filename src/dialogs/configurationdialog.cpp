@@ -2,8 +2,10 @@
 #include "ui_configurationdialog.h"
 #include "../palettefactory.h"
 #include "../settings.h"
+#ifdef HAVE_ASTRODB
 #include <astrodb/settings.h>
 #include <astrodb-guiqt/connectionconfigurationwidget.h>
+#endif
 #include <spdlog/common.h>
 #include <QFileDialog>
 #include <QMessageBox>
@@ -14,8 +16,13 @@ ConfigurationDialog::ConfigurationDialog( QWidget *parent):QDialog(parent),
   ui(new Ui::ConfigurationDialog)
 {
   ui->setupUi(this);
+#ifdef HAVE_ASTRODB
   connectionWidget = new ConnectionConfigurationWidget(this);
   ui->connectionLayout->addWidget(connectionWidget,1);
+#else
+  ui->tabWidget->removeTab(ui->tabWidget->indexOf(ui->databaseTab));
+//  ui->databaseTab->setVisible(false);
+#endif
   ui->styleBox->insertItems(0,QStyleFactory::keys());
   for (const QString& key : PaletteFactory::getPaletteNames())
   {
@@ -60,10 +67,12 @@ void ConfigurationDialog::commitFields(QSettings &settings)
   settings.setValue(settings::style_splashtime,ui->splashScreenTimeBox->value());
   settings.setValue(settings::startup_maximized,ui->startMaximizedBox->isChecked());
 
+#ifdef HAVE_ASTRODB
   settings.setValue(astrodb::settings::database_driver,connectionWidget->getDriver());
   settings.setValue(astrodb::settings::database_name,connectionWidget->getDatabase());
   settings.setValue(astrodb::settings::database_user,connectionWidget->getUser());
   settings.setValue(astrodb::settings::database_passwd,connectionWidget->getPassword());
+#endif
 
   settings.setValue(settings::log_level_app,static_cast<int>(spdlog::level::from_str(ui->appLevelBox->currentText().toStdString())));
   settings.setValue(settings::log_level_analyse,static_cast<int>(spdlog::level::from_str(ui->analyseLevelBox->currentText().toStdString())));
@@ -92,10 +101,12 @@ void ConfigurationDialog::updateFields(const QSettings &settings)
   ui->splashScreenTimeBox->setValue(settings.value(settings::style_splashtime,settings::style_splashtime_value).toInt());
   ui->startMaximizedBox->setChecked(settings.value(settings::startup_maximized,settings::startup_maximized_value).toBool());
 
+#ifdef HAVE_ASTRODB
   connectionWidget->setDriver(settings.value(astrodb::settings::database_driver,astrodb::settings::database_driver_value).toString());
   connectionWidget->setDatabase(settings.value(astrodb::settings::database_name,astrodb::settings::database_name_value).toString());
   connectionWidget->setUser(settings.value(astrodb::settings::database_user,astrodb::settings::database_user_value).toString());
   connectionWidget->setPassword(settings.value(astrodb::settings::database_passwd,astrodb::settings::database_passwd_value).toString());
+#endif
 
   std::string txt = spdlog::level::to_string_view(static_cast<spdlog::level::level_enum>(settings.value(settings::log_level_app,settings::log_level_app_value).toInt())).data();
   ui->appLevelBox->setCurrentText(QString::fromStdString(txt));

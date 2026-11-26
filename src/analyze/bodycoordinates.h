@@ -21,9 +21,45 @@ public:
 
   void setR(double v);
 
-  std::pair<double,double> toXY(double l, double b);
+  int getImgWidth() const;
 
-  std::pair<double,double> fromXY(double x, double y);
+  void setImgWidth(int w);
+
+  int getImgHeight() const;
+
+  void setImgHeight(int h);
+
+  bool getXNeg() const;
+
+  void setXNeg(bool flag);
+
+  bool getYNeg() const;
+
+  void setYNeg(bool flag);
+
+  double getScale() const;
+
+  void setScale(double v);
+
+  double getAngle() const;
+
+  void setAngle(double v);
+
+  double getRms() const;
+
+  void setRms(double v);
+
+  const std::vector<std::vector<double>>& getM() const;
+
+  void setM(const std::vector<std::vector<double>>& v);
+
+
+
+  std::pair<double,double> toXY(double l, double b) const;
+
+  std::pair<double,double> fromXY(double x, double y) const;
+
+  bool isVisible(double l, double b) const;
 
   /**
    * @brief fitScale
@@ -32,10 +68,10 @@ public:
    * @param w width of image
    * @param h height of image
    */
-  void fitScale(std::vector<std::pair<int,int>>& screenxy, std::vector<std::pair<double,double>>& lb, int w, int  h);
+  bool fitScale(std::vector<std::pair<int,int>>& screenxy, std::vector<std::pair<double,double>>& lb, int w, int  h);
 
 private:
-  std::pair<double,double> toXY0(double l, double b);
+  std::pair<double,double> toXY0(double l, double b) const;
 
   double l0;
   double b0;
@@ -44,14 +80,9 @@ private:
   int imgHeight;
   bool xNeg;
   bool yNeg;
-  // double scale;
-  // double scaleStddev;
-  // double x0;
-  // double x0Stddev;
-  // double y0;
-  // double y0Stddev;
-  // double a;
-  // double aStddev;
+  double scale;
+  double angle;
+  double rms;
   /*
    * 2D transformation matrix:
    *
@@ -66,7 +97,7 @@ private:
    *
    * 'tx' and 'ty' are the translation of the origin.
    */
-  double m[2][3];
+  std::vector<std::vector<double>> m;
 };
 
 #endif // BODYCOORDINATES_H

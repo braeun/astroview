@@ -56,3 +56,13 @@ const Annotations& Project::getAnnotations() const
   return annotations;
 }
 
+void Project::setBodyCoordinates(std::unique_ptr<BodyCoordinates> c)
+{
+  bodyCoordinates = std::move(c);
+}
+
+const BodyCoordinates* Project::getBodyCoordinates() const
+{
+  return bodyCoordinates.get();
+}
+

@@ -1,12 +1,14 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "annotation.h"
+#include "coordinates.h"
 #include "settings.h"
 #include "analyze/bodycoordinates.h"
 #include "dialogs/aboutdialog.h"
 #include "dialogs/annotationdialog.h"
 #include "dialogs/configurationdialog.h"
 #include "dialogs/newprojectdialog.h"
+#include "dialogs/textinfodialog.h"
 #include "io/annotationiohandler.h"
 #include "io/io.h"
 #include "io/qtimageio.h"
@@ -17,16 +19,19 @@
 #include "widgets/imagewidget.h"
 #include "widgets/logframe.h"
 #include "widgets/metadatatablewidget.h"
+#ifdef HAVE_ASTRODB
 #include <astrodb/database.h>
 #include <astrodb/settings.h>
 #include <astrodb-guiqt/databasedialog.h>
 #include <astrodb-guiqt/dbinfodialog.h>
+#endif
 #include <spdlog/spdlog.h>
 #include <QDockWidget>
 #include <QFileDialog>
 #include <QMenu>
 #include <QMessageBox>
 #include <QSettings>
+#include <QTextStream>
 
 extern void configureLoggers();
 
@@ -35,6 +40,10 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   databaseDialog(nullptr)
 {
   ui->setupUi(this);
+#ifndef HAVE_ASTRODB
+  ui->menuTools->removeAction(ui->actionDatabase);
+  ui->menuHelp->removeAction(ui->actionDatabase_Info);
+#endif
   displayFrame = new DisplayFrame(ui->displayWidget);
   imageWidget = new ImageWidget(displayFrame);
   displayFrame->setWidget(imageWidget);
@@ -63,6 +72,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(ui->actionQuit,&QAction::triggered,this,&MainWindow::close);
   connect(ui->actionPreferences,&QAction::triggered,this,&MainWindow::preferences);
   connect(ui->actionBody_Coordinates,&QAction::triggered,this,&MainWindow::fitBodyCoordinates);
+  connect(ui->actionShow_Body_Coordinates_Fit,&QAction::triggered,this,&MainWindow::showBodyCoordinatesFit);
   connect(ui->actionDatabase,&QAction::triggered,this,&MainWindow::openDatabaseDialog);
   connect(ui->actionDatabase_Info,&QAction::triggered,this,&MainWindow::showDatabaseInfo);
   connect(ui->actionAbout,&QAction::triggered,this,&MainWindow::about);
@@ -167,6 +177,7 @@ void MainWindow::enableMenus()
   ui->actionBody_Coordinates->setEnabled(project.get());
   ui->actionSave->setEnabled(project.get());
   ui->actionSave_As->setEnabled(project.get());
+  ui->actionShow_Body_Coordinates_Fit->setEnabled(project->getBodyCoordinates());
 }
 
 void MainWindow::create()
@@ -204,6 +215,7 @@ void MainWindow::open()
     QSettings().setValue(settings::io_project_path,info.absolutePath());
     QApplication::setOverrideCursor(Qt::BusyCursor);
     project = io::read(fn);
+    project->setFilename(fn);
     QApplication::restoreOverrideCursor();
     enableMenus();
     if (!project)
@@ -291,12 +303,14 @@ void MainWindow::preferences()
   {
     dlg->commit();
     configureLoggers();
+#ifdef HAVE_ASTRODB
     QSettings settings;
     QString driver = settings.value(astrodb::settings::database_driver,astrodb::settings::database_driver_value).toString();
     QString path = settings.value(astrodb::settings::database_name,astrodb::settings::database_name_value).toString();
     QString user = settings.value(astrodb::settings::database_user,astrodb::settings::database_user_value).toString();
     QString passwd = settings.value(astrodb::settings::database_passwd,astrodb::settings::database_passwd_value).toString();
     astrodb::Database::connect(driver.toStdString(),path.toStdString(),user.toStdString(),passwd.toStdString());
+#endif
   }
   delete dlg;
 }
@@ -313,26 +327,54 @@ void MainWindow::fitBodyCoordinates()
       lb.push_back(std::make_pair(a.getCoordinate().value().x,a.getCoordinate().value().y));
     }
   }
-  BodyCoordinates bc;
-  bc.fitScale(xy,lb,project->getImage().width(),project->getImage().height());
+  auto bc = std::make_unique<BodyCoordinates>();
+  if (bc->fitScale(xy,lb,project->getImage().width(),project->getImage().height()))
+  {
+    project->setBodyCoordinates(std::move(bc));
+    ui->actionShow_Body_Coordinates_Fit->setEnabled(true);
+    imageWidget->update();
+  }
 }
 
+void MainWindow::showBodyCoordinatesFit()
+{
+  TextInfoDialog* d = new TextInfoDialog(this);
+  auto bc = project->getBodyCoordinates();
+  d->setTitle("Body Coordinates Fit");
+  QString txt;
+  QTextStream s(&txt,QTextStream::WriteOnly);
+  s << "Body Data:" << Qt::endl;
+  s << "  L0: " << coordinates::angleToString(bc->getL0()).c_str() << Qt::endl;
+  s << "  B0: " << coordinates::angleToString(bc->getB0()).c_str() << Qt::endl;
+  s << "   R: " << bc->getR() << " m" << Qt::endl;
+  s << "Fit:" << Qt::endl;
+  s << "  Scale: " << bc->getScale() << "px/m" << Qt::endl;
+  s << "  Angle: " << bc->getAngle()*180.0/M_PI << "°" << Qt::endl;
+  s << "    RMS: " << bc->getRms() << "px/m" << Qt::endl;
+  d->setText(txt);
+  d->exec();
+  d->deleteLater();
+}
 
 void MainWindow::openDatabaseDialog()
 {
+#ifdef HAVE_ASTRODB
   if (!databaseDialog)
   {
     databaseDialog = new DatabaseDialog(this);
   }
   databaseDialog->refresh();
   databaseDialog->exec();
+#endif
 }
 
 void MainWindow::showDatabaseInfo()
 {
+#ifdef HAVE_ASTRODB
   DBInfoDialog* db = new DBInfoDialog(this);
   db->exec();
   db->deleteLater();
+#endif
 }
 
 void MainWindow::about()
