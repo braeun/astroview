@@ -21,12 +21,8 @@ public:
 signals:
   void scale(int s);
   void brighten(int s);
-  void rotate(double a);
-  void flipX(bool flag);
-  void flipY(bool flag);
-  void overlayType(Overlay::Type type);
-  void overlayDelta(int d, Overlay::Unit unit);
-  void overlayAngle(double a);
+  void overlayAnnotations(bool flag);
+  void overlayGrid(bool flag);
 
 private:
   Ui::DisplayControlFrame *ui;

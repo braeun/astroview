@@ -1,6 +1,7 @@
 #ifndef BODYCOORDINATES_H
 #define BODYCOORDINATES_H
 
+#include "../coordinates.h"
 #include <utility>
 #include <vector>
 
@@ -53,11 +54,9 @@ public:
 
   void setM(const std::vector<std::vector<double>>& v);
 
+  PixelCoordinate toXY(double l, double b) const;
 
-
-  std::pair<double,double> toXY(double l, double b) const;
-
-  std::pair<double,double> fromXY(double x, double y) const;
+  WorldCoordinate fromXY(double x, double y) const;
 
   bool isVisible(double l, double b) const;
 
@@ -68,10 +67,10 @@ public:
    * @param w width of image
    * @param h height of image
    */
-  bool fitScale(std::vector<std::pair<int,int>>& screenxy, std::vector<std::pair<double,double>>& lb, int w, int  h);
+  bool fitScale(std::vector<PixelCoordinate>& screenxy, std::vector<WorldCoordinate>& lb, int w, int  h);
 
 private:
-  std::pair<double,double> toXY0(double l, double b) const;
+  WorldCoordinate toXY0(double l, double b) const;
 
   double l0;
   double b0;

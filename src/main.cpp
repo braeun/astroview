@@ -151,7 +151,7 @@ int main(int argc, char *argv[])
   QCoreApplication::setOrganizationName("hbr");
   QCoreApplication::setApplicationName("viewer");
   QCoreApplication::setApplicationVersion(QString("%1.%2.%3").arg(VIEWER_VERSION_MAJOR).arg(VIEWER_VERSION_MINOR).arg(VIEWER_VERSION_PATCH));
-  QApplication::setApplicationDisplayName("Viewer");
+  QApplication::setApplicationDisplayName("Astro View");
 
   QApplication a(argc, argv);
 

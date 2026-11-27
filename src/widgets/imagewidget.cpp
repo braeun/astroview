@@ -10,14 +10,15 @@
 #include <QSettings>
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 ImageWidget::ImageWidget(QWidget *parent): QWidget(parent),
   project(nullptr),
   brightness(10),
   fit(false),
   scaleUp(false),
-  scale(1)
+  scale(1),
+  overlayAnnotations(true),
+  overlayGrid(true)
 {
   setMouseTracking(true);
 //  setCursor(Qt::CrossCursor);
@@ -129,6 +130,19 @@ void ImageWidget::setOverlay(const Overlay& o)
   update();
 }
 
+void ImageWidget::setOverlayAnnotations(bool flag)
+{
+  overlayAnnotations = flag;
+  update();
+}
+
+void ImageWidget::setOverlayGrid(bool flag)
+{
+  overlayGrid = flag;
+  update();
+}
+
+
 QImage ImageWidget::renderToImage()
 {
   double oldScale = scale;
@@ -177,6 +191,7 @@ void ImageWidget::paintEvent(QPaintEvent* /*event*/)
     QRect r(0,0,w,h);
     p.drawImage(r,image.scaled(w,h,Qt::IgnoreAspectRatio,Qt::SmoothTransformation));
     p.setClipRect(r);
+#if 0
     p.save();
 //    p.translate(-overlay.x*scale,-overlay.y*scale);
     p.translate(overlay.x*scale,overlay.y*scale);
@@ -194,19 +209,22 @@ void ImageWidget::paintEvent(QPaintEvent* /*event*/)
         break;
     }
     p.restore();
-    if (project && project->getBodyCoordinates())
+#endif
+    if (overlayGrid && project->getBodyCoordinates())
     {
       p.save();
       drawBodyGrid(p);
       p.restore();
     }
-    p.save();
-    for (size_t layer=0;layer<project->getAnnotations().getLayerCount();++layer)
+    if (overlayAnnotations)
     {
-      drawAnnotations(p,layer);
+      p.save();
+      for (size_t layer=0;layer<project->getAnnotations().getLayerCount();++layer)
+      {
+        drawAnnotations(p,layer);
+      }
+      p.restore();
     }
-    p.restore();
-
     drawAOI(p);
   }
 }
@@ -266,17 +284,28 @@ void ImageWidget::drawGrid(QPainter& p)
 
 void ImageWidget::drawAnnotations(QPainter& p, int layer)
 {
+  QFontMetrics fm = p.fontMetrics();
+  auto clip = p.clipBoundingRect();
   int dx = QSettings().value(settings::display_text_offset_x,settings::display_text_offset_value_x).toInt();
   int dy = QSettings().value(settings::display_text_offset_y,settings::display_text_offset_value_y).toInt();
   p.setPen(Qt::yellow);
   const AnnotationLayer& l = project->getAnnotations().getLayer(layer);
   for (const Annotation& a : l.getAnnotations())
   {
+    QString txt = a.getText();
     QPoint pt = a.getPos() * scale;
     p.setBrush(Qt::yellow);
     p.drawEllipse(pt,1,1);
     pt += QPoint(a.getXOffsetText().value_or(dx),a.getYOffsetText().value_or(-dy));
-    p.drawText(pt,a.getText());
+    if (pt.x()+fm.horizontalAdvance(txt) > clip.right())
+    {
+      pt.setX(clip.right()-fm.horizontalAdvance(txt));
+    }
+    if (pt.y()-fm.ascent() < clip.top())
+    {
+      pt.setY(fm.ascent());
+    }
+    p.drawText(pt,txt);
   }
 }
 
@@ -290,18 +319,18 @@ void ImageWidget::drawBodyGrid(QPainter& p)
     double l = -M_PI;
     auto last = bc->toXY(l,b);
     bool lastvisible = bc->isVisible(l,b);
-    l += delta;
+    l += delta / 10;
     while (l <= M_PI)
     {
       auto xy = bc->toXY(l,b);
       auto visible = bc->isVisible(l,b);
       if (visible && lastvisible)
       {
-        p.drawLine(last.first,last.second,xy.first,xy.second);
+        p.drawLine(last.x*scale,last.y*scale,xy.x*scale,xy.y*scale);
       }
       last = xy;
       lastvisible = visible;
-      l += delta;
+      l += delta / 10;
     }
   }
   for (double l=-M_PI;l<=M_PI;l+=delta)
@@ -309,18 +338,18 @@ void ImageWidget::drawBodyGrid(QPainter& p)
     double b = M_PI / 2;
     auto last = bc->toXY(l,b);
     bool lastvisible = bc->isVisible(l,b);
-    b -= delta;
+    b -= delta / 10;
     while (b >= -M_PI)
     {
       auto xy = bc->toXY(l,b);
       auto visible = bc->isVisible(l,b);
       if (visible && lastvisible)
       {
-        p.drawLine(last.first,last.second,xy.first,xy.second);
+        p.drawLine(last.x*scale,last.y*scale,xy.x*scale,xy.y*scale);
       }
       last = xy;
       lastvisible = visible;
-      b -= delta;
+      b -= delta / 10;
     }
   }
 }

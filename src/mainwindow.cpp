@@ -64,6 +64,8 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(annotationsFrame,&AnnotationsFrame::annotationSelected,this,&MainWindow::annotationSelected);
   connect(displayControlWidget,&DisplayControlFrame::scale,this,[=](int s){ displayFrame->setScale(s);});
   connect(displayControlWidget,&DisplayControlFrame::brighten,this,[=](int v){ displayFrame->setBrightness(v); });
+  connect(displayControlWidget,&DisplayControlFrame::overlayAnnotations,this,[=](bool flag){ imageWidget->setOverlayAnnotations(flag); });
+  connect(displayControlWidget,&DisplayControlFrame::overlayGrid,this,[=](bool flag){ imageWidget->setOverlayGrid(flag); });
   connect(ui->actionNew_Project,&QAction::triggered,this,&MainWindow::create);
   connect(ui->actionOpen,&QAction::triggered,this,&MainWindow::open);
   connect(ui->actionSave,&QAction::triggered,this,&MainWindow::save);
@@ -317,14 +319,14 @@ void MainWindow::preferences()
 
 void MainWindow::fitBodyCoordinates()
 {
-  std::vector<std::pair<int,int>> xy;
-  std::vector<std::pair<double,double>> lb;
+  std::vector<PixelCoordinate> xy;
+  std::vector<WorldCoordinate> lb;
   for (const Annotation& a : project->getAnnotations().getLayer(0).getAnnotations())
   {
     if (a.getCoordinate().has_value())
     {
-      xy.push_back(std::make_pair(a.getX(),a.getY()));
-      lb.push_back(std::make_pair(a.getCoordinate().value().x,a.getCoordinate().value().y));
+      xy.push_back({.x=a.getX(),.y=a.getY()});
+      lb.push_back(a.getCoordinate().value());
     }
   }
   auto bc = std::make_unique<BodyCoordinates>();
@@ -398,6 +400,11 @@ void MainWindow::showImageContextMenu(QPoint ipos, QPoint mpos)
 void MainWindow::annotate()
 {
   Annotation a(lastImagePos.x(),lastImagePos.y(),"");
+  if (project->getBodyCoordinates())
+  {
+    auto lb = project->getBodyCoordinates()->fromXY(lastImagePos.x(),lastImagePos.y());
+
+  }
   AnnotationDialog* d = new AnnotationDialog(a,this);
   if (d->exec())
   {

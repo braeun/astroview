@@ -1,22 +1,11 @@
 #ifndef ANNOTATION_H
 #define ANNOTATION_H
 
+#include "coordinates.h"
 #include <QPoint>
 #include <QString>
 #include <optional>
 #include <vector>
-
-/**
- * @brief Structure containing a world coordinate.
- *
- * The nature of the coordinate is not defined by this class. Values may
- * be angles, etc.
- */
-struct WorldCoordinate
-{
-  double x = 0;
-  double y = 0;
-};
 
 class Annotation
 {

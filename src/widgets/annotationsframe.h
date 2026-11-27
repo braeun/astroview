@@ -28,6 +28,7 @@ signals:
 private:
   void contextMenuRequested(const QPoint &pos);
   void layerChanged();
+  void layerRenamed(const QString& text);
   void deleteSelected();
   void cellChanged(int row, int col);
   void cellClicked(int row, int col);

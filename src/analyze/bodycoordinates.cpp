@@ -141,17 +141,17 @@ void BodyCoordinates::setM(const std::vector<std::vector<double>>& v)
   }
 }
 
-std::pair<double,double> BodyCoordinates::toXY(double l, double b) const
+PixelCoordinate BodyCoordinates::toXY(double l, double b) const
 {
   auto xy = toXY0(l,b);
-  double x = m[0][0] * xy.first + m[0][1] * xy.second + m[0][2];
-  double y = m[1][0] * xy.first + m[1][1] * xy.second + m[1][2];
+  double x = m[0][0] * xy.x + m[0][1] * xy.y + m[0][2];
+  double y = m[1][0] * xy.x + m[1][1] * xy.y + m[1][2];
   if (xNeg) x += imgWidth;
   if (yNeg) y *= -1;
-  return {x,y};
+  return {.x=(int)x,.y=(int)y};
 }
 
-std::pair<double,double> BodyCoordinates::fromXY(double x, double y) const
+WorldCoordinate BodyCoordinates::fromXY(double x, double y) const
 {
   if (xNeg) x = x - imgWidth;
   if (yNeg) y *= -1;
@@ -163,7 +163,7 @@ std::pair<double,double> BodyCoordinates::fromXY(double x, double y) const
   double c = asin(rho/r);
   double b = asin(cos(c)*sin(b0) + (y1*sin(c)*cos(b0))/rho);
   double l = l0 + atan2(x1*sin(c),rho*cos(c)*cos(b0)-y1*sin(c)*sin(b0));
-  return {l,b};
+  return {.x=l,.y=b};
 }
 
 bool BodyCoordinates::isVisible(double l, double b) const
@@ -171,7 +171,7 @@ bool BodyCoordinates::isVisible(double l, double b) const
   return sin(b0) * sin(b) + cos(b0) * cos(b) * cos(l-l0) >= 0;
 }
 
-bool BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::vector<std::pair<double,double>>& lb, int w, int  h)
+bool BodyCoordinates::fitScale(std::vector<PixelCoordinate>& screenxy, std::vector<WorldCoordinate>& lb, int w, int  h)
 {
   imgWidth = w;
   imgHeight = h;
@@ -183,56 +183,56 @@ bool BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::v
     spdlog::get(analyseLogger)->warn("At least 3 points are required for fitting.");
     return false;
   }
-  std::vector<std::pair<double,double>> xy;
+  std::vector<WorldCoordinate> xy;
   for (const auto& p : lb)
   {
-    xy.push_back(toXY0(p.first,p.second));
+    xy.push_back(toXY0(p.x,p.y));
   }
   for (size_t i=0;i<npoints-1;++i)
   {
-    if (screenxy[i+1].first != screenxy[i].first)
+    if (screenxy[i+1].x != screenxy[i].x)
     {
-      xNeg = (screenxy[i+1].first > screenxy[i].first && xy[i+1].first < xy[i].first);
+      xNeg = (screenxy[i+1].x > screenxy[i].x && xy[i+1].x < xy[i].x);
       break;
     }
   }
   for (size_t i=0;i<npoints-1;++i)
   {
-    if (screenxy[i+1].second != screenxy[i].second)
+    if (screenxy[i+1].y != screenxy[i].y)
     {
-      yNeg = (screenxy[1].second > screenxy[0].second && xy[1].second < xy[0].second);
+      yNeg = (screenxy[1].y > screenxy[0].y && xy[1].y < xy[0].y);
       break;
     }
   }
-  std::vector<std::pair<double,double>> sxy;
+  std::vector<WorldCoordinate> sxy;
   for (const auto& p : screenxy)
   {
-    double x = p.first;
+    double x = p.x;
     if (xNeg) x = x - w;
-    double y = p.second;
+    double y = p.y;
     if (yNeg) y *= -1;
-    sxy.push_back(std::make_pair(x,y));
+    sxy.push_back({.x=x,.y=y});
   }
   Eigen::MatrixXd M(2*npoints,6);
   Eigen::VectorXd b(2*npoints);
   int r = 0;
   for (size_t i=0;i<npoints;++i)
   {
-    M(r,0) = xy[i].first;
-    M(r,1) = xy[i].second;
+    M(r,0) = xy[i].x;
+    M(r,1) = xy[i].y;
     M(r,2) = 1;
     M(r,3) = 0;
     M(r,4) = 0;
     M(r,5) = 0;
-    b(r) = sxy[i].first;
+    b(r) = sxy[i].x;
     ++r;
     M(r,0) = 0;
     M(r,1) = 0;
     M(r,2) = 0;
-    M(r,3) = xy[i].first;
-    M(r,4) = xy[i].second;
+    M(r,3) = xy[i].x;
+    M(r,4) = xy[i].y;
     M(r,5) = 1;
-    b(r) = sxy[i].second;
+    b(r) = sxy[i].y;
     ++r;
   }
   auto solver = M.colPivHouseholderQr();
@@ -261,9 +261,9 @@ bool BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::v
     double sum = 0;
     for (size_t i=0;i<npoints;++i)
     {
-      auto xy = toXY(lb[i].first,lb[i].second);
-      double dx = screenxy[i].first - xy.first;
-      double dy = screenxy[i].second - xy.second;
+      auto xy = toXY(lb[i].x,lb[i].y);
+      double dx = screenxy[i].x - xy.x;
+      double dy = screenxy[i].y - xy.y;
       sum += dx * dx + dy * dy;
     }
     rms = std::sqrt(sum/npoints);
@@ -284,10 +284,10 @@ bool BodyCoordinates::fitScale(std::vector<std::pair<int,int>>& screenxy, std::v
 
 
 
-std::pair<double,double> BodyCoordinates::toXY0(double l, double b) const
+WorldCoordinate BodyCoordinates::toXY0(double l, double b) const
 {
   double x = r * cos(b) * sin(l-l0);
   double y = r * (cos(b0)*sin(b) - sin(b0)*cos(b)*cos(l-l0));
-  return {x,y};
+  return {.x=x,.y=y};
 }
 

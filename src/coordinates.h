@@ -4,6 +4,24 @@
 #include <cmath>
 #include <string>
 
+/**
+ * @brief Structure containing a world coordinate.
+ *
+ * The nature of the coordinate is not defined by this class. Values may
+ * be angles, etc.
+ */
+struct WorldCoordinate
+{
+  double x = 0;
+  double y = 0;
+};
+
+struct PixelCoordinate
+{
+  int x = 0;
+  int y = 0;
+};
+
 namespace coordinates {
 
 extern double angleFromString(std::string s);

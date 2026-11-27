@@ -16,6 +16,7 @@ AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
   contextMenu->addAction("Delete Selected...",this,&AnnotationsFrame::deleteSelected);
 
   connect(ui->layerBox,&QComboBox::currentIndexChanged,this,&AnnotationsFrame::layerChanged);
+  connect(ui->layerBox,&QComboBox::editTextChanged,this,&AnnotationsFrame::layerRenamed);
   connect(ui->annotationsTableWidget,&QTableWidget::customContextMenuRequested,this,&AnnotationsFrame::contextMenuRequested);
   connect(ui->annotationsTableWidget,&QTableWidget::cellChanged,this,&AnnotationsFrame::cellChanged);
   connect(ui->annotationsTableWidget,&QTableWidget::cellClicked,this,&AnnotationsFrame::cellClicked);
@@ -80,6 +81,12 @@ void AnnotationsFrame::layerChanged()
     currentRow = -1;
     emit annotationSelected(-1,-1);
   }
+}
+
+void AnnotationsFrame::layerRenamed(const QString& text)
+{
+  annotations->getLayer(currentLayer).setName(text);
+  ui->layerBox->setItemText(currentLayer,text);
 }
 
 void AnnotationsFrame::deleteSelected()

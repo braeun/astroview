@@ -1,5 +1,5 @@
 
-add_executable(viewer
+add_executable(astroview
   annotatedimage.cpp annotatedimage.h
   annotation.h annotation.cpp
   coordinates.h coordinates.cpp
@@ -34,9 +34,9 @@ add_executable(viewer
   widgets/metadatatablewidget.cpp widgets/metadatatablewidget.h widgets/metadatatablewidget.ui
 )
 
-target_compile_definitions(viewer PRIVATE ${VIEWER_DEF})
+target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})
 
-target_link_libraries(viewer
+target_link_libraries(astroview
   PRIVATE PkgConfig::EIGEN3
   PRIVATE spdlog::spdlog
   PRIVATE pthread
@@ -49,27 +49,27 @@ target_link_libraries(viewer
 )
 
 if (astrodb-guiqt_FOUND)
-  target_link_libraries(viewer
-    PRIVATE astrodb-guiqt
+  target_link_libraries(astroview
+    PRIVATE astrodb::astrodb-guiqt
     PRIVATE astrodb::astrodb-base
   )
 endif()
 
 if (CCFITS_FOUND)
-  target_link_libraries(viewer
+  target_link_libraries(astroview
     PRIVATE PkgConfig::CCFITS
     )
 endif()
 
 if (CFITSIO_FOUND)
 #  target_compile_definitions(capture PRIVATE -DHAVE_CFITSIO)
-  target_link_libraries(viewer
+  target_link_libraries(astroview
     PUBLIC PkgConfig::CFITSIO
     )
 endif()
 
 if (EXIV2_FOUND)
-  target_link_libraries(viewer
+  target_link_libraries(astroview
     PRIVATE PkgConfig::EXIV2
   )
 endif()

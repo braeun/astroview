@@ -40,6 +40,10 @@ public:
 
   void setOverlay(const Overlay& o);
 
+  void setOverlayAnnotations(bool flag);
+
+  void setOverlayGrid(bool flag);
+
   QImage renderToImage();
 
 //  void setSelection(const QRect& r);
@@ -76,6 +80,8 @@ private:
   QPoint dragStop;
   QRect aoi;
   Overlay overlay;
+  bool overlayAnnotations;
+  bool overlayGrid;
 };
 
 #endif // IMAGEWIDGET_H

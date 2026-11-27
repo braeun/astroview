@@ -127,7 +127,7 @@ void DisplayFrame::cursorMoved(int x, int y)
   if (project && project->getBodyCoordinates())
   {
     auto lb = project->getBodyCoordinates()->fromXY(x,y);
-    QString txt = "Lo: " + QString::fromStdString(coordinates::angleToString(lb.first)) + " La: " + QString::fromStdString(coordinates::angleToString(lb.second));
+    QString txt = "Lo: " + QString::fromStdString(coordinates::angleToString(lb.x)) + " La: " + QString::fromStdString(coordinates::angleToString(lb.y));
     ui->coordinatesLabel->setText(txt);
   }
 }
