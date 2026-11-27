@@ -17,6 +17,7 @@ DisplayControlFrame::DisplayControlFrame(QWidget *parent):QFrame(parent),
   connect(ui->annotationsBox,&QCheckBox::checkStateChanged,this,[=](Qt::CheckState state){ emit overlayAnnotations(state==Qt::Checked); });
   connect(ui->gridBox,&QCheckBox::checkStateChanged,this,[=](Qt::CheckState state){ emit overlayGrid(state==Qt::Checked); });
 #endif
+  connect(ui->gridSpacingBox,&QSpinBox::valueChanged,this,[=](int v){ emit overlayGridSpacing(v*M_PI/180.0); });
 }
 
 DisplayControlFrame::~DisplayControlFrame()

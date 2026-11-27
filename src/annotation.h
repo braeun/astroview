@@ -11,18 +11,22 @@ class Annotation
 {
 public:
   Annotation();
-  Annotation(int x, int y, const QString& text);
+  Annotation(const PixelCoordinate& pos, const QString& text);
   ~Annotation() = default;
 
-  int getX() const;
+  PixelCoordinate getPosition() const;
 
-  void setX(int v);
+  void setPosition(const PixelCoordinate& p);
 
-  int getY() const;
+  // int getX() const;
 
-  void setY(int v);
+  // void setX(int v);
 
-  QPoint getPos() const;
+  // int getY() const;
+
+  // void setY(int v);
+
+  QPoint getPoint() const;
 
   std::optional<int> getXOffsetText() const;
 
@@ -45,8 +49,9 @@ public:
   void setCoordinate(std::optional<WorldCoordinate> c);
 
 private:
-  int x;
-  int y;
+  // int x;
+  // int y;
+  PixelCoordinate pos;
   std::optional<int> xOffsetText;
   std::optional<int> yOffsetText;
   QString text;

@@ -66,6 +66,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(displayControlWidget,&DisplayControlFrame::brighten,this,[=](int v){ displayFrame->setBrightness(v); });
   connect(displayControlWidget,&DisplayControlFrame::overlayAnnotations,this,[=](bool flag){ imageWidget->setOverlayAnnotations(flag); });
   connect(displayControlWidget,&DisplayControlFrame::overlayGrid,this,[=](bool flag){ imageWidget->setOverlayGrid(flag); });
+  connect(displayControlWidget,&DisplayControlFrame::overlayGridSpacing,this,[=](double v){ imageWidget->setOverlayGridSpacing(v); });
   connect(ui->actionNew_Project,&QAction::triggered,this,&MainWindow::create);
   connect(ui->actionOpen,&QAction::triggered,this,&MainWindow::open);
   connect(ui->actionSave,&QAction::triggered,this,&MainWindow::save);
@@ -325,7 +326,7 @@ void MainWindow::fitBodyCoordinates()
   {
     if (a.getCoordinate().has_value())
     {
-      xy.push_back({.x=a.getX(),.y=a.getY()});
+      xy.push_back(a.getPosition());
       lb.push_back(a.getCoordinate().value());
     }
   }
@@ -399,7 +400,7 @@ void MainWindow::showImageContextMenu(QPoint ipos, QPoint mpos)
 
 void MainWindow::annotate()
 {
-  Annotation a(lastImagePos.x(),lastImagePos.y(),"");
+  Annotation a({.x=lastImagePos.x(),.y=lastImagePos.y()},"");
   if (project->getBodyCoordinates())
   {
     auto lb = project->getBodyCoordinates()->fromXY(lastImagePos.x(),lastImagePos.y());

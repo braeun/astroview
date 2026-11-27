@@ -168,7 +168,7 @@ WorldCoordinate BodyCoordinates::fromXY(double x, double y) const
 
 bool BodyCoordinates::isVisible(double l, double b) const
 {
-  return sin(b0) * sin(b) + cos(b0) * cos(b) * cos(l-l0) >= 0;
+  return (sin(b0) * sin(b) + cos(b0) * cos(b) * cos(l-l0)) >= 0;
 }
 
 bool BodyCoordinates::fitScale(std::vector<PixelCoordinate>& screenxy, std::vector<WorldCoordinate>& lb, int w, int  h)

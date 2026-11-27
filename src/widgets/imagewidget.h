@@ -44,6 +44,8 @@ public:
 
   void setOverlayGrid(bool flag);
 
+  void setOverlayGridSpacing(double a);
+
   QImage renderToImage();
 
 //  void setSelection(const QRect& r);
@@ -82,6 +84,7 @@ private:
   Overlay overlay;
   bool overlayAnnotations;
   bool overlayGrid;
+  double gridSpacing;
 };
 
 #endif // IMAGEWIDGET_H

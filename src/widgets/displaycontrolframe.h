@@ -23,6 +23,7 @@ signals:
   void brighten(int s);
   void overlayAnnotations(bool flag);
   void overlayGrid(bool flag);
+  void overlayGridSpacing(double a);
 
 private:
   Ui::DisplayControlFrame *ui;

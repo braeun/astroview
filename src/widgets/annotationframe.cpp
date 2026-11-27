@@ -27,7 +27,7 @@ void AnnotationFrame::setAnnotation(Annotation* a)
     ui->notesField->setPlainText(annotation->getNotes());
     ui->xOffsetField->setText(annotation->getXOffsetText().has_value()?QString::number(annotation->getXOffsetText().value()):"");
     ui->yOffsetField->setText(annotation->getYOffsetText().has_value()?QString::number(annotation->getYOffsetText().value()):"");
-    ui->annotationLabel->setText(QString::number(annotation->getX())+","+QString::number(annotation->getY())+" - "+annotation->getText());
+    ui->annotationLabel->setText(QString::number(annotation->getPosition().x)+","+QString::number(annotation->getPosition().y)+" - "+annotation->getText());
   }
   else
   {

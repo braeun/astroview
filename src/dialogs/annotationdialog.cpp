@@ -6,8 +6,8 @@ AnnotationDialog::AnnotationDialog(const Annotation& a, QWidget *parent):QDialog
   ui(new Ui::AnnotationDialog)
 {
   ui->setupUi(this);
-  ui->xLabel->setText(QString::number(a.getX()));
-  ui->yLabel->setText(QString::number(a.getY()));
+  ui->xLabel->setText(QString::number(a.getPosition().x));
+  ui->yLabel->setText(QString::number(a.getPosition().y));
   ui->textField->setText(a.getText());
   ui->notesField->setPlainText(a.getNotes());
   auto c = a.getCoordinate();

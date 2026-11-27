@@ -10,6 +10,7 @@
 #include <QSettings>
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 
 ImageWidget::ImageWidget(QWidget *parent): QWidget(parent),
   project(nullptr),
@@ -18,7 +19,8 @@ ImageWidget::ImageWidget(QWidget *parent): QWidget(parent),
   scaleUp(false),
   scale(1),
   overlayAnnotations(true),
-  overlayGrid(true)
+  overlayGrid(true),
+  gridSpacing(5.0*M_PI/180.0)
 {
   setMouseTracking(true);
 //  setCursor(Qt::CrossCursor);
@@ -139,6 +141,12 @@ void ImageWidget::setOverlayAnnotations(bool flag)
 void ImageWidget::setOverlayGrid(bool flag)
 {
   overlayGrid = flag;
+  update();
+}
+
+void ImageWidget::setOverlayGridSpacing(double a)
+{
+  gridSpacing = a;
   update();
 }
 
@@ -293,7 +301,7 @@ void ImageWidget::drawAnnotations(QPainter& p, int layer)
   for (const Annotation& a : l.getAnnotations())
   {
     QString txt = a.getText();
-    QPoint pt = a.getPos() * scale;
+    QPoint pt = a.getPoint() * scale;
     p.setBrush(Qt::yellow);
     p.drawEllipse(pt,1,1);
     pt += QPoint(a.getXOffsetText().value_or(dx),a.getYOffsetText().value_or(-dy));
@@ -313,7 +321,7 @@ void ImageWidget::drawBodyGrid(QPainter& p)
 {
   p.setPen(Qt::green);
   auto bc = project->getBodyCoordinates();
-  double delta = 5.0 * M_PI / 180.0;
+  double delta = gridSpacing;
   for (double b=M_PI/2-delta;b>=-M_PI/2+delta;b-=delta)
   {
     double l = -M_PI;
@@ -339,7 +347,7 @@ void ImageWidget::drawBodyGrid(QPainter& p)
     auto last = bc->toXY(l,b);
     bool lastvisible = bc->isVisible(l,b);
     b -= delta / 10;
-    while (b >= -M_PI)
+    while (b >= -M_PI/2)
     {
       auto xy = bc->toXY(l,b);
       auto visible = bc->isVisible(l,b);

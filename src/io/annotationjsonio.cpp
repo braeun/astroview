@@ -23,8 +23,8 @@ bool AnnotationJsonIO::write(const QString& imgFilename, const Annotations& anno
     for (const auto& a : l.getAnnotations())
     {
       nlohmann::json jan;
-      jan["x"] = a.getX();
-      jan["y"] = a.getY();
+      jan["x"] = a.getPosition().x;
+      jan["y"] = a.getPosition().y;
       jan["text"] = a.getText().toStdString();
       jan["notes"] = a.getNotes().toStdString();
       if (a.getXOffsetText().has_value())
@@ -89,7 +89,7 @@ bool AnnotationJsonIO::read(const QString& imgFilename, Annotations& annotations
           int x = ja.value("x",-1);
           int y = ja.value("y",-1);
           std::string txt = ja.value("text","");
-          Annotation a(x,y,QString::fromStdString(txt));
+          Annotation a({.x=x,.y=y},QString::fromStdString(txt));
           std::string notes = ja.value("notes","");
           a.setNotes(QString::fromStdString(notes));
           if (ja.contains("xoffsettext"))

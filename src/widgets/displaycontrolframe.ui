@@ -164,8 +164,18 @@
      <property name="title">
       <string>Layers</string>
      </property>
-     <layout class="QVBoxLayout" name="verticalLayout_2">
-      <item>
+     <layout class="QGridLayout" name="gridLayout">
+      <item row="1" column="0">
+       <widget class="QCheckBox" name="gridBox">
+        <property name="text">
+         <string>Grid</string>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="0">
        <widget class="QCheckBox" name="annotationsBox">
         <property name="text">
          <string>Annotations</string>
@@ -175,13 +185,23 @@
         </property>
        </widget>
       </item>
-      <item>
-       <widget class="QCheckBox" name="gridBox">
+      <item row="1" column="2">
+       <widget class="QLabel" name="label">
         <property name="text">
-         <string>Grid</string>
+         <string>°</string>
         </property>
-        <property name="checked">
-         <bool>true</bool>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QSpinBox" name="gridSpacingBox">
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>30</number>
+        </property>
+        <property name="value">
+         <number>5</number>
         </property>
        </widget>
       </item>

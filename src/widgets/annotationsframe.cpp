@@ -71,8 +71,8 @@ void AnnotationsFrame::layerChanged()
     int row = 0;
     for (const Annotation& a : layer.getAnnotations())
     {
-      ui->annotationsTableWidget->setItem(row,0,new QTableWidgetItem(QString::number(a.getX())));
-      ui->annotationsTableWidget->setItem(row,1,new QTableWidgetItem(QString::number(a.getY())));
+      ui->annotationsTableWidget->setItem(row,0,new QTableWidgetItem(QString::number(a.getPosition().x)));
+      ui->annotationsTableWidget->setItem(row,1,new QTableWidgetItem(QString::number(a.getPosition().y)));
       ui->annotationsTableWidget->setItem(row,2,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().x,1)):""));
       ui->annotationsTableWidget->setItem(row,3,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().y,1)):""));
       ui->annotationsTableWidget->setItem(row,4,new QTableWidgetItem(a.getText()));
@@ -119,10 +119,18 @@ void AnnotationsFrame::cellChanged(int row, int col)
     switch (col)
     {
       case 0:
-        a.setX(s.toInt());
+        {
+          PixelCoordinate p = a.getPosition();
+          p.x = s.toInt();
+          a.setPosition(p);
+        }
         break;
       case 1:
-        a.setY(s.toInt());
+        {
+          PixelCoordinate p = a.getPosition();
+          p.y = s.toInt();
+          a.setPosition(p);
+        }
         break;
       case 2:
         if (s.isEmpty())

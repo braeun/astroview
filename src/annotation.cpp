@@ -1,44 +1,52 @@
 #include "annotation.h"
 
 Annotation::Annotation():
-  x(-1),
-  y(-1),
   xOffsetText(10),
   yOffsetText(-10)
 {
 }
 
-Annotation::Annotation(int x, int y, const QString& text):
-  x(x),
-  y(y),
+Annotation::Annotation(const PixelCoordinate& pos, const QString& text):
+  pos(pos),
   text(text)
 {
 }
 
-int Annotation::getX() const
+// int Annotation::getX() const
+// {
+//   return x;
+// }
+
+// void Annotation::setX(int v)
+// {
+//   x = v;
+// }
+
+// int Annotation::getY() const
+// {
+//   return y;
+// }
+
+// void Annotation::setY(int v)
+// {
+//   y = v;
+// }
+
+PixelCoordinate Annotation::getPosition() const
 {
-  return x;
+  return pos;
 }
 
-void Annotation::setX(int v)
+void Annotation::setPosition(const PixelCoordinate& p)
 {
-  x = v;
+  pos = p;
 }
 
-int Annotation::getY() const
+QPoint Annotation::getPoint() const
 {
-  return y;
+  return QPoint(pos.x,pos.y);
 }
 
-void Annotation::setY(int v)
-{
-  y = v;
-}
-
-QPoint Annotation::getPos() const
-{
-  return QPoint(x,y);
-}
 std::optional<int> Annotation::getXOffsetText() const
 {
   return xOffsetText;
