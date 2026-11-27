@@ -404,7 +404,7 @@ void MainWindow::annotate()
   if (project->getBodyCoordinates())
   {
     auto lb = project->getBodyCoordinates()->fromXY(lastImagePos.x(),lastImagePos.y());
-
+    a.setCoordinate(lb);
   }
   AnnotationDialog* d = new AnnotationDialog(a,this);
   if (d->exec())
