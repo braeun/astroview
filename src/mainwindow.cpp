@@ -20,6 +20,7 @@
 #include "widgets/logframe.h"
 #include "widgets/metadatatablewidget.h"
 #ifdef HAVE_ASTRODB
+#include <astrodb/bodyfeaturetable.h>
 #include <astrodb/database.h>
 #include <astrodb/settings.h>
 #include <astrodb-guiqt/databasedialog.h>
@@ -405,6 +406,11 @@ void MainWindow::annotate()
   {
     auto lb = project->getBodyCoordinates()->fromXY(lastImagePos.x(),lastImagePos.y());
     a.setCoordinate(lb);
+#ifdef HAVE_ASTRODB
+    auto db = astrodb::Database::get();
+    astrodb::BodyFeature f = db->getBodyFeatureTable()->getClosest("moon",lb.x,lb.y);
+    a.setText(QString::fromStdString(f.getName()));
+#endif
   }
   AnnotationDialog* d = new AnnotationDialog(a,this);
   if (d->exec())

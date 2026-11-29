@@ -28,6 +28,7 @@ extern double angleFromString(std::string s);
 
 extern std::string angleToString(double a, int precision=0);
 
+extern double distance(double l0, double b0, double l, double b);
 
 } // namespace coordinates
 

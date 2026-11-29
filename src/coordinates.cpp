@@ -60,4 +60,10 @@ std::string angleToString(double a, int precision)
   return os.str();
 }
 
+double distance(double l0, double b0, double l, double b)
+{
+  double v = std::sin(b0) * std::sin(b) + std::cos(b0) * std::cos(b) * cos(l-l0);
+  return std::acos(v);
+}
+
 } // namespace coordinates
