@@ -7,7 +7,7 @@
 
 namespace io {
 
-extern std::unique_ptr<Project> create(const QString& name, const QString& imageFilename);
+extern std::unique_ptr<Project> create(const QString& name, Project::Type type, const QString& imageFilename);
 
 extern bool write(const QString& filename, const Project* project);
 

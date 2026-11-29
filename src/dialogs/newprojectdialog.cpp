@@ -23,6 +23,12 @@ QString NewProjectDialog::getName() const
   return ui->nameField->text();
 }
 
+Project::Type NewProjectDialog::getType() const
+{
+  return static_cast<Project::Type>(ui->typeBox->currentIndex());
+}
+
+
 QString NewProjectDialog::getImageFilename() const
 {
   return ui->imageFilenameField->text();

@@ -13,7 +13,7 @@ extern const char* appLogger;
 
 namespace io {
 
-std::unique_ptr<Project> create(const QString& name, const QString& imageFilename)
+std::unique_ptr<Project> create(const QString& name, Project::Type type, const QString& imageFilename)
 {
   std::unique_ptr<Project> project;
   ImageIOHandler* handler = ImageIOFactory::getInstance()->getHandler(imageFilename);
@@ -22,7 +22,7 @@ std::unique_ptr<Project> create(const QString& name, const QString& imageFilenam
     QImage img = handler->readImage();
     if (!img.isNull())
     {
-      project = std::make_unique<Project>(name);
+      project = std::make_unique<Project>(name,type);
       ImageMetadata data = handler->readMetadata();
       project->setImage(imageFilename,img,data);
     }
@@ -131,6 +131,7 @@ bool write(const QString& filename, const Project* project)
   bool purejson = filename.endsWith(".json");
   nlohmann::json json;
   json["name"] = project->getName().toStdString();
+  json["type"] = project->getType();
   json["annotations"] = write(project->getAnnotations());
   if (project->getBodyCoordinates())
   {
@@ -306,7 +307,8 @@ std::unique_ptr<Project> read(const QString& filename)
   try
   {
     QString name = QString::fromStdString(json.at("name").get<std::string>());
-    auto project = std::make_unique<Project>(name);
+    Project::Type type = json.value("type",Project::Type::Generic);
+    auto project = std::make_unique<Project>(name,type);
     if (json.contains("annotations"))
     {
       read(json.at("annotations"),project->getAnnotations());

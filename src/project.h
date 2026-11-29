@@ -11,13 +11,22 @@
 class Project
 {
 public:
-  Project(const QString& name);
+
+  enum Type {
+    Generic,
+    DeepSky,
+    Moon
+  };
+
+  Project(const QString& name, Type t);
 
   QString getName() const;
 
   void setFilename(const QString& fn);
 
   QString getFilename() const;
+
+  Type getType() const;
 
   void setImage(const QString& filename, const QImage& img, const ImageMetadata& data);
 
@@ -43,6 +52,7 @@ public:
 private:
   QString name;
   QString filename;
+  Type type;
   QString imageFilename;
   QImage image;
   ImageMetadata metadata;

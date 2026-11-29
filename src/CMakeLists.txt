@@ -16,6 +16,7 @@ add_executable(astroview
   dialogs/annotationdialog.h dialogs/annotationdialog.cpp dialogs/annotationdialog.ui
   dialogs/configurationdialog.h dialogs/configurationdialog.cpp dialogs/configurationdialog.ui
   dialogs/newprojectdialog.h dialogs/newprojectdialog.cpp dialogs/newprojectdialog.ui
+  dialogs/projectinfodialog.h dialogs/projectinfodialog.cpp dialogs/projectinfodialog.ui
   dialogs/textinfodialog.h dialogs/textinfodialog.cpp dialogs/textinfodialog.ui
   io/annotationiohandler.h io/annotationiohandler.cpp
   io/annotationjsonio.h io/annotationjsonio.cpp
@@ -32,6 +33,7 @@ add_executable(astroview
   widgets/imagewidget.cpp widgets/imagewidget.h
   widgets/logframe.cpp widgets/logframe.h widgets/logframe.ui
   widgets/metadatatablewidget.cpp widgets/metadatatablewidget.h widgets/metadatatablewidget.ui
+  widgets/qtcolorbutton.cpp widgets/qtcolorbutton.h
 )
 
 target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})

@@ -1,6 +1,7 @@
 #ifndef NEWPROJECTDIALOG_H
 #define NEWPROJECTDIALOG_H
 
+#include "../project.h"
 #include <QDialog>
 
 namespace Ui {
@@ -16,6 +17,8 @@ public:
   ~NewProjectDialog();
 
   QString getName() const;
+
+  Project::Type getType() const;
 
   QString getPath() const;
 

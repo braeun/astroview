@@ -84,6 +84,7 @@
     <property name="title">
      <string>Help</string>
     </property>
+    <addaction name="actionProject_Info"/>
     <addaction name="actionDatabase_Info"/>
     <addaction name="separator"/>
     <addaction name="actionAbout"/>
@@ -206,7 +207,10 @@
     <iconset theme="document-new"/>
    </property>
    <property name="text">
-    <string>New Project,,,</string>
+    <string>New Project...</string>
+   </property>
+   <property name="toolTip">
+    <string>New Project...</string>
    </property>
   </action>
   <action name="actionSave_As">
@@ -226,6 +230,14 @@
    </property>
    <property name="text">
     <string>Show Body Coordinates Fit...</string>
+   </property>
+  </action>
+  <action name="actionProject_Info">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Project Info...</string>
    </property>
   </action>
  </widget>

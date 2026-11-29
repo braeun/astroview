@@ -4,8 +4,9 @@ const char* Project::suffix = ".prj";
 const char* Project::filename_filter = "JSON Project (*.json);;BSON Project (*.bson)";
 
 
-Project::Project(const QString& name):
-  name(name)
+Project::Project(const QString& name, Type t):
+  name(name),
+  type(t)
 {
 }
 
@@ -22,6 +23,11 @@ void Project::setFilename(const QString& fn)
 QString Project::getFilename() const
 {
   return filename;
+}
+
+Project::Type Project::getType() const
+{
+  return type;
 }
 
 void Project::setImage(const QString& filename, const QImage& img, const ImageMetadata& data)

@@ -8,6 +8,7 @@
 #include "dialogs/annotationdialog.h"
 #include "dialogs/configurationdialog.h"
 #include "dialogs/newprojectdialog.h"
+#include "dialogs/projectinfodialog.h"
 #include "dialogs/textinfodialog.h"
 #include "io/annotationiohandler.h"
 #include "io/io.h"
@@ -33,6 +34,8 @@
 #include <QMessageBox>
 #include <QSettings>
 #include <QTextStream>
+
+extern const char* appLogger;
 
 extern void configureLoggers();
 
@@ -78,6 +81,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(ui->actionBody_Coordinates,&QAction::triggered,this,&MainWindow::fitBodyCoordinates);
   connect(ui->actionShow_Body_Coordinates_Fit,&QAction::triggered,this,&MainWindow::showBodyCoordinatesFit);
   connect(ui->actionDatabase,&QAction::triggered,this,&MainWindow::openDatabaseDialog);
+  connect(ui->actionProject_Info,&QAction::triggered,this,&MainWindow::showProjectInfo);
   connect(ui->actionDatabase_Info,&QAction::triggered,this,&MainWindow::showDatabaseInfo);
   connect(ui->actionAbout,&QAction::triggered,this,&MainWindow::about);
   connect(ui->actionAbout_Qt,&QAction::triggered,this,&MainWindow::aboutQt);
@@ -182,6 +186,7 @@ void MainWindow::enableMenus()
   ui->actionSave->setEnabled(project.get());
   ui->actionSave_As->setEnabled(project.get());
   ui->actionShow_Body_Coordinates_Fit->setEnabled(project->getBodyCoordinates());
+  ui->actionProject_Info->setEnabled(project.get());
 }
 
 void MainWindow::create()
@@ -190,7 +195,7 @@ void MainWindow::create()
   if (d->exec())
   {
     QApplication::setOverrideCursor(Qt::BusyCursor);
-    project = io::create(d->getName(),d->getImageFilename());
+    project = io::create(d->getName(),d->getType(),d->getImageFilename());
     QApplication::restoreOverrideCursor();
     if (project)
     {
@@ -224,9 +229,11 @@ void MainWindow::open()
     enableMenus();
     if (!project)
     {
+      spdlog::get(appLogger)->info("Failed to open "+fn.toStdString());
       QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to open the project!");
       return;
     }
+    spdlog::get(appLogger)->info("Opened project "+fn.toStdString());
     displayFrame->displayProject(project.get());
     annotationsFrame->setAnnotations(&project->getAnnotations());
     metadataTableWidget->setData(project->getImageMetadata());
@@ -245,10 +252,12 @@ void MainWindow::save()
     }
     if (io::write(filename,project.get()))
     {
+      spdlog::get(appLogger)->info("Saved project to "+filename.toStdString());
       ui->statusbar->showMessage("Written data to file...",QSettings().value(settings::log_message_timeout,settings::log_message_timeout_value).toInt());
     }
     else
     {
+      spdlog::get(appLogger)->error("Failed to save project to "+filename.toStdString());
       QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to write data!");
     }
   }
@@ -269,10 +278,12 @@ void MainWindow::saveAs()
       project->setFilename(fn);
       if (io::write(fn,project.get()))
       {
+        spdlog::get(appLogger)->info("Saved project to "+fn.toStdString());
         ui->statusbar->showMessage("Written data to file...",QSettings().value(settings::log_message_timeout,settings::log_message_timeout_value).toInt());
       }
       else
       {
+        spdlog::get(appLogger)->error("Failed to save project to "+fn.toStdString());
         QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to write data!");
       }
     }
@@ -370,6 +381,16 @@ void MainWindow::openDatabaseDialog()
   databaseDialog->refresh();
   databaseDialog->exec();
 #endif
+}
+
+void MainWindow::showProjectInfo()
+{
+  if (project)
+  {
+    ProjectInfoDialog* d = new ProjectInfoDialog(project.get(),this);
+    d->exec();
+    d->deleteLater();
+  }
 }
 
 void MainWindow::showDatabaseInfo()

@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>510</width>
-    <height>173</height>
+    <height>202</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -42,6 +42,20 @@
       </sizepolicy>
      </property>
      <layout class="QGridLayout" name="gridLayout">
+      <item row="2" column="0">
+       <widget class="QLabel" name="label_2">
+        <property name="text">
+         <string>Image:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="label_4">
+        <property name="text">
+         <string>Type:</string>
+        </property>
+       </widget>
+      </item>
       <item row="0" column="0">
        <widget class="QLabel" name="label_3">
         <property name="text">
@@ -50,22 +64,47 @@
        </widget>
       </item>
       <item row="1" column="1">
-       <widget class="QLineEdit" name="imageFilenameField"/>
+       <widget class="QComboBox" name="typeBox">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <item>
+         <property name="text">
+          <string>Generic</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Deep Sky</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Moon</string>
+         </property>
+        </item>
+       </widget>
       </item>
-      <item row="1" column="2">
-       <widget class="QPushButton" name="imageBrowseButton">
-        <property name="text">
-         <string>Browse</string>
+      <item row="0" column="1" colspan="2">
+       <widget class="QLineEdit" name="nameField">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+          <horstretch>1</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
         </property>
        </widget>
       </item>
-      <item row="0" column="1">
-       <widget class="QLineEdit" name="nameField"/>
+      <item row="2" column="1" colspan="2">
+       <widget class="QLineEdit" name="imageFilenameField"/>
       </item>
-      <item row="1" column="0">
-       <widget class="QLabel" name="label_2">
+      <item row="2" column="3">
+       <widget class="QPushButton" name="imageBrowseButton">
         <property name="text">
-         <string>Image:</string>
+         <string>Browse</string>
         </property>
        </widget>
       </item>

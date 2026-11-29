@@ -48,6 +48,7 @@ private:
   void fitBodyCoordinates();
   void showBodyCoordinatesFit();
   void openDatabaseDialog();
+  void showProjectInfo();
   void showDatabaseInfo();
   void about();
   void aboutQt();
