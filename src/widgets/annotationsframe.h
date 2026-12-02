@@ -21,11 +21,16 @@ public:
 
   void update();
 
+  int getSelectedLayer() const;
+
 signals:
   void annotationsChanged();
   void annotationSelected(int layer, int row);
 
 private:
+  void addLayer();
+  void removeLayer();
+  void configureLayer();
   void contextMenuRequested(const QPoint &pos);
   void layerChanged();
   void layerRenamed(const QString& text);

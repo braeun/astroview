@@ -81,6 +81,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(ui->actionBody_Coordinates,&QAction::triggered,this,&MainWindow::fitBodyCoordinates);
   connect(ui->actionShow_Body_Coordinates_Fit,&QAction::triggered,this,&MainWindow::showBodyCoordinatesFit);
   connect(ui->actionDatabase,&QAction::triggered,this,&MainWindow::openDatabaseDialog);
+  connect(ui->actionScreenshot,&QAction::triggered,this,&MainWindow::screenshot);
   connect(ui->actionProject_Info,&QAction::triggered,this,&MainWindow::showProjectInfo);
   connect(ui->actionDatabase_Info,&QAction::triggered,this,&MainWindow::showDatabaseInfo);
   connect(ui->actionAbout,&QAction::triggered,this,&MainWindow::about);
@@ -298,7 +299,8 @@ void MainWindow::exportToImage()
   {
     QFileInfo info(fn);
     QSettings().setValue(settings::io_image_path,info.absolutePath());
-    QImage img = imageWidget->renderToImage();
+    QPixmap img = imageWidget->grab();
+//    QImage img = imageWidget->renderToImage();
     if (img.save(fn))
     {
       ui->statusbar->showMessage("Exported image to file...",QSettings().value(settings::log_message_timeout,settings::log_message_timeout_value).toInt());
@@ -383,6 +385,22 @@ void MainWindow::openDatabaseDialog()
 #endif
 }
 
+void MainWindow::screenshot()
+{
+  QPixmap screenshot = grab();
+  QString path = QSettings().value(settings::io_screenshot_path,settings::io_screenshot_path_value).toString();
+  QString fn = QFileDialog::getSaveFileName(this,QApplication::applicationDisplayName(),path,"Portable Network Graphics(*.png)");
+  if (!fn.isNull())
+  {
+    QFileInfo info(fn);
+    QSettings().setValue(settings::io_screenshot_path,info.absolutePath());
+    if (!screenshot.save(fn))
+    {
+      QMessageBox::warning(this,QApplication::applicationDisplayName(),tr("Failed to save screenshot!"));
+    }
+  }
+}
+
 void MainWindow::showProjectInfo()
 {
   if (project)
@@ -439,7 +457,7 @@ void MainWindow::annotate()
     a.setText(d->getText());
     a.setNotes(d->getNotes());
     a.setCoordinate(d->getCoordinate());
-    project->getAnnotations().addAnnotation(0,a);
+    project->getAnnotations().addAnnotation(annotationsFrame->getSelectedLayer(),a);
     annotationsFrame->update();
   }
   d->deleteLater();

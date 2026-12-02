@@ -2,6 +2,8 @@
 #define ANNOTATION_H
 
 #include "coordinates.h"
+#include <QColor>
+#include <QFont>
 #include <QPoint>
 #include <QString>
 #include <optional>
@@ -71,6 +73,14 @@ public:
 
   QString getName() const;
 
+  const QColor& getColor() const;
+
+  void setColor(const QColor& c);
+
+  const QFont& getFont() const;
+
+  void setFont(const QFont& f);
+
   void addAnnotation(const Annotation& a);
 
   const Annotation& getAnnotation(size_t index) const;
@@ -83,6 +93,8 @@ public:
 
 private:
   QString name;
+  QColor color;
+  QFont font;
   std::vector<Annotation> annotations;
 };
 
@@ -102,7 +114,11 @@ public:
 
   const AnnotationLayer& getLayer(size_t index) const;
 
+  void addLayer(const QString& name);
+
   void addLayer(const AnnotationLayer& l);
+
+  void removeLayer(size_t index);
 
   void addAnnotation(size_t layer, const Annotation& a);
 

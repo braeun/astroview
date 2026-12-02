@@ -13,6 +13,8 @@ extern const char* io_image_path_value;
 extern const char* io_project_path;
 extern const char* io_project_path_value;
 extern const char* io_project_filter;
+extern const char* io_screenshot_path;
+extern const char* io_screenshot_path_value;
 
 extern const char* log_message_timeout;
 extern const int log_message_timeout_value;

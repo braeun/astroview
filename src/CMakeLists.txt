@@ -15,6 +15,7 @@ add_executable(astroview
   dialogs/aboutdialog.cpp dialogs/aboutdialog.h dialogs/aboutdialog.ui
   dialogs/annotationdialog.h dialogs/annotationdialog.cpp dialogs/annotationdialog.ui
   dialogs/configurationdialog.h dialogs/configurationdialog.cpp dialogs/configurationdialog.ui
+  dialogs/layerconfigurationdialog.h dialogs/layerconfigurationdialog.cpp dialogs/layerconfigurationdialog.ui
   dialogs/newprojectdialog.h dialogs/newprojectdialog.cpp dialogs/newprojectdialog.ui
   dialogs/projectinfodialog.h dialogs/projectinfodialog.cpp dialogs/projectinfodialog.ui
   dialogs/textinfodialog.h dialogs/textinfodialog.cpp dialogs/textinfodialog.ui

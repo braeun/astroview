@@ -13,6 +13,8 @@ const char* io_image_path_value = ".";
 const char* io_project_path = "io/projectpath";
 const char* io_project_path_value = ".";
 const char* io_project_filter = "io/projectfilter";
+const char* io_screenshot_path = "io/screenshotpath";
+const char* io_screenshot_path_value = ".";
 
 const char* log_message_timeout = "log/messagetimeout";
 const int log_message_timeout_value = 5000;

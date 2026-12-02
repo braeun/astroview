@@ -47,6 +47,13 @@ nlohmann::json write(const Annotations& annotations)
     auto& l = annotations.getLayer(i);
     nlohmann::json jl;
     jl["name"] = l.getName().toStdString();
+    jl["color"] = l.getColor().name().toStdString();
+    nlohmann::json jf;
+    jf["family"] = l.getFont().family().toStdString();
+    jf["size"] = l.getFont().pointSize();
+    jf["weight"] = l.getFont().weight();
+    jf["italic"] = l.getFont().italic();
+    jl["font"] = jf;
     nlohmann::json ja;
     for (const auto& a : l.getAnnotations())
     {
@@ -201,6 +208,16 @@ void read(const nlohmann::json& json, Annotations& annotations)
     {
       AnnotationLayer layer;
       layer.setName(QString::fromStdString(jl.value("name","Layer")));
+      layer.setColor(QColor(jl.value("color","#FFFF00").c_str()));
+      if (jl.contains("font"))
+      {
+        auto& jf = jl.at("font");
+        QString family = QString::fromStdString(jf.value("family","Helvetia"));
+        int size = jf.value("size",10);
+        int weight = jf.value("weight",QFont::Weight::Normal);
+        bool italic = jf.value("italic",false);
+        layer.setFont(QFont(family,size,weight,italic));
+      }
       if (jl.contains("annotations"))
       {
         for (auto& ja : jl.at("annotations"))

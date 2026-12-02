@@ -2,7 +2,10 @@
 #include "ui_annotationsframe.h"
 #include "../annotation.h"
 #include "../coordinates.h"
+#include "../dialogs/layerconfigurationdialog.h"
+#include <QInputDialog>
 #include <QMenu>
+#include <QMessageBox>
 
 AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
   ui(new Ui::AnnotationsFrame),
@@ -16,10 +19,12 @@ AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
   contextMenu->addAction("Delete Selected...",this,&AnnotationsFrame::deleteSelected);
 
   connect(ui->layerBox,&QComboBox::currentIndexChanged,this,&AnnotationsFrame::layerChanged);
-  connect(ui->layerBox,&QComboBox::editTextChanged,this,&AnnotationsFrame::layerRenamed);
   connect(ui->annotationsTableWidget,&QTableWidget::customContextMenuRequested,this,&AnnotationsFrame::contextMenuRequested);
   connect(ui->annotationsTableWidget,&QTableWidget::cellChanged,this,&AnnotationsFrame::cellChanged);
   connect(ui->annotationsTableWidget,&QTableWidget::cellClicked,this,&AnnotationsFrame::cellClicked);
+  connect(ui->addLayerButton,&QPushButton::clicked,this,&AnnotationsFrame::addLayer);
+  connect(ui->delLayerButton,&QPushButton::clicked,this,&AnnotationsFrame::removeLayer);
+  connect(ui->layerConfigButton,&QPushButton::clicked,this,&AnnotationsFrame::configureLayer);
 
 }
 
@@ -50,8 +55,52 @@ void AnnotationsFrame::update()
   layerChanged();
 }
 
+int AnnotationsFrame::getSelectedLayer() const
+{
+  return ui->layerBox->currentIndex();
+}
 
 
+
+void AnnotationsFrame::addLayer()
+{
+  QString name = QInputDialog::getText(this,QApplication::applicationDisplayName(),"New layer name:");
+  if (!name.isEmpty())
+  {
+    QSignalBlocker block(ui->layerBox);
+    annotations->addLayer(name);
+    ui->layerBox->addItem(name);
+    ui->layerBox->setCurrentIndex(annotations->getLayerCount()-1);
+    layerChanged();
+  }
+}
+
+void AnnotationsFrame::removeLayer()
+{
+  if (annotations->getLayerCount() == 1)
+  {
+    QMessageBox::information(this,QApplication::applicationDisplayName(),"The last layer cannot be removed!");
+    return;
+  }
+  int index = ui->layerBox->currentIndex();
+  annotations->removeLayer(index);
+  update();
+  emit annotationsChanged();
+}
+
+void AnnotationsFrame::configureLayer()
+{
+  int index = ui->layerBox->currentIndex();
+  LayerConfigurationDialog* d = new LayerConfigurationDialog(annotations->getLayer(index),this);
+  if (d->exec())
+  {
+    AnnotationLayer& layer = annotations->getLayer(index);
+    layer.setName(d->getName());
+    layer.setColor(d->getColor());
+    update();
+    emit annotationsChanged();
+  }
+}
 
 void AnnotationsFrame::contextMenuRequested(const QPoint &pos)
 {

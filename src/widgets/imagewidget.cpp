@@ -226,12 +226,12 @@ void ImageWidget::paintEvent(QPaintEvent* /*event*/)
     }
     if (overlayAnnotations)
     {
-      p.save();
       for (size_t layer=0;layer<project->getAnnotations().getLayerCount();++layer)
       {
+        p.save();
         drawAnnotations(p,layer);
+        p.restore();
       }
-      p.restore();
     }
     drawAOI(p);
   }
@@ -296,8 +296,9 @@ void ImageWidget::drawAnnotations(QPainter& p, int layer)
   auto clip = p.clipBoundingRect();
   int dx = QSettings().value(settings::display_text_offset_x,settings::display_text_offset_value_x).toInt();
   int dy = QSettings().value(settings::display_text_offset_y,settings::display_text_offset_value_y).toInt();
-  p.setPen(Qt::yellow);
   const AnnotationLayer& l = project->getAnnotations().getLayer(layer);
+  p.setPen(l.getColor());
+  p.setFont(l.getFont());
   for (const Annotation& a : l.getAnnotations())
   {
     QString txt = a.getText();

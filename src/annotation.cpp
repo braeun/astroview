@@ -110,7 +110,8 @@ AnnotationLayer::AnnotationLayer()
 }
 
 AnnotationLayer::AnnotationLayer(const QString& name):
-  name(name)
+  name(name),
+  color(Qt::yellow)
 {
 }
 
@@ -122,6 +123,26 @@ void AnnotationLayer::setName(const QString& s)
 QString AnnotationLayer::getName() const
 {
   return name;
+}
+
+const QColor& AnnotationLayer::getColor() const
+{
+  return color;
+}
+
+void AnnotationLayer::setColor(const QColor& c)
+{
+  color = c;
+}
+
+const QFont& AnnotationLayer::getFont() const
+{
+  return font;
+}
+
+void AnnotationLayer::setFont(const QFont& f)
+{
+  font = f;
 }
 
 void AnnotationLayer::addAnnotation(const Annotation& a)
@@ -177,9 +198,19 @@ const AnnotationLayer& Annotations::getLayer(size_t index) const
   return layers.at(index);
 }
 
+void Annotations::addLayer(const QString &name)
+{
+  layers.push_back(AnnotationLayer(name));
+}
+
 void Annotations::addLayer(const AnnotationLayer &l)
 {
   layers.push_back(l);
+}
+
+void Annotations::removeLayer(size_t index)
+{
+  layers.erase(layers.begin()+index);
 }
 
 void Annotations::addAnnotation(size_t layer, const Annotation& a)

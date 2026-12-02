@@ -48,6 +48,7 @@ private:
   void fitBodyCoordinates();
   void showBodyCoordinatesFit();
   void openDatabaseDialog();
+  void screenshot();
   void showProjectInfo();
   void showDatabaseInfo();
   void about();
