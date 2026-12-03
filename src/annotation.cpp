@@ -111,6 +111,7 @@ AnnotationLayer::AnnotationLayer()
 
 AnnotationLayer::AnnotationLayer(const QString& name):
   name(name),
+  active(true),
   color(Qt::yellow)
 {
 }
@@ -123,6 +124,16 @@ void AnnotationLayer::setName(const QString& s)
 QString AnnotationLayer::getName() const
 {
   return name;
+}
+
+bool AnnotationLayer::isActive() const
+{
+  return active;
+}
+
+void AnnotationLayer::setActive(bool flag)
+{
+  active = flag;
 }
 
 const QColor& AnnotationLayer::getColor() const

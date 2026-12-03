@@ -48,6 +48,16 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   ui->menuTools->removeAction(ui->actionDatabase);
   ui->menuHelp->removeAction(ui->actionDatabase_Info);
 #endif
+  recentProjects = QSettings().value(settings::io_recent_files).toStringList();
+  for (int i=0;i<settings::io_recent_files_max_count;++i)
+  {
+    QAction* a = ui->menuRecent_Projects->addAction("",this,[this,i](){ openRecent(i); });
+    a->setDisabled(true);
+    a->setVisible(false);
+    recentProjectsActions.push_back(a);
+  }
+  updateRecentFilesMenu();
+
   displayFrame = new DisplayFrame(ui->displayWidget);
   imageWidget = new ImageWidget(displayFrame);
   displayFrame->setWidget(imageWidget);
@@ -72,7 +82,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(displayControlWidget,&DisplayControlFrame::overlayGrid,this,[=](bool flag){ imageWidget->setOverlayGrid(flag); });
   connect(displayControlWidget,&DisplayControlFrame::overlayGridSpacing,this,[=](double v){ imageWidget->setOverlayGridSpacing(v); });
   connect(ui->actionNew_Project,&QAction::triggered,this,&MainWindow::create);
-  connect(ui->actionOpen,&QAction::triggered,this,&MainWindow::open);
+  connect(ui->actionOpen,&QAction::triggered,this,[this](){ open(); });
   connect(ui->actionSave,&QAction::triggered,this,&MainWindow::save);
   connect(ui->actionSave_As,&QAction::triggered,this,&MainWindow::saveAs);
   connect(ui->actionExport,&QAction::triggered,this,&MainWindow::exportToImage);
@@ -100,7 +110,6 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
     }
   }
   displayFrame->setScale(displayControlWidget->getScale());
-
 }
 
 MainWindow::~MainWindow()
@@ -112,6 +121,15 @@ MainWindow::~MainWindow()
     settings.setValue(settings::mainwindow_geometry,saveGeometry());
   }
   delete ui;
+}
+
+void MainWindow::startup()
+{
+  QSettings settings;
+  if (!recentProjects.empty() && settings.value(settings::startup_open_last,settings::startup_open_last_value).toBool())
+  {
+    open(recentProjects.front());
+  }
 }
 
 QTextEdit* MainWindow::getBrowser()
@@ -181,6 +199,23 @@ void MainWindow::setupLoggingDock()
   dockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F10));
 }
 
+void MainWindow::updateRecentFilesMenu()
+{
+  for (QAction* a : recentProjectsActions)
+  {
+    a->setDisabled(true);
+    a->setVisible(false);
+  }
+  for (int i=0;i<recentProjects.size();++i)
+  {
+    QFileInfo info(recentProjects[i]);
+    QAction* a = recentProjectsActions[i];
+    a->setText(info.fileName());
+    a->setDisabled(false);
+    a->setVisible(true);
+  }
+}
+
 void MainWindow::enableMenus()
 {
   ui->actionBody_Coordinates->setEnabled(project.get());
@@ -213,6 +248,14 @@ void MainWindow::create()
   d->deleteLater();
 }
 
+void MainWindow::openRecent(int index)
+{
+  if (index >= 0 && index < recentProjects.size())
+  {
+    open(recentProjects[index]);
+  }
+}
+
 void MainWindow::open()
 {
   QString path = QSettings().value(settings::io_project_path,settings::io_project_path_value).toString();
@@ -223,22 +266,35 @@ void MainWindow::open()
     QSettings().setValue(settings::io_project_filter,filter);
     QFileInfo info(fn);
     QSettings().setValue(settings::io_project_path,info.absolutePath());
-    QApplication::setOverrideCursor(Qt::BusyCursor);
-    project = io::read(fn);
-    project->setFilename(fn);
-    QApplication::restoreOverrideCursor();
-    enableMenus();
-    if (!project)
-    {
-      spdlog::get(appLogger)->info("Failed to open "+fn.toStdString());
-      QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to open the project!");
-      return;
-    }
-    spdlog::get(appLogger)->info("Opened project "+fn.toStdString());
-    displayFrame->displayProject(project.get());
-    annotationsFrame->setAnnotations(&project->getAnnotations());
-    metadataTableWidget->setData(project->getImageMetadata());
+    open(fn);
   }
+}
+
+void MainWindow::open(const QString& fn)
+{
+  QApplication::setOverrideCursor(Qt::BusyCursor);
+  project = io::read(fn);
+  project->setFilename(fn);
+  QApplication::restoreOverrideCursor();
+  enableMenus();
+  if (!project)
+  {
+    spdlog::get(appLogger)->info("Failed to open "+fn.toStdString());
+    QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to open the project!");
+    return;
+  }
+  spdlog::get(appLogger)->info("Opened project "+fn.toStdString());
+  recentProjects.removeAll(fn);
+  recentProjects.insert(0,fn);
+  while (recentProjects.size() > settings::io_recent_files_max_count)
+  {
+    recentProjects.pop_back();
+  }
+  QSettings().setValue(settings::io_recent_files,recentProjects);
+  updateRecentFilesMenu();
+  displayFrame->displayProject(project.get());
+  annotationsFrame->setAnnotations(&project->getAnnotations());
+  metadataTableWidget->setData(project->getImageMetadata());
 }
 
 void MainWindow::save()

@@ -47,6 +47,7 @@ nlohmann::json write(const Annotations& annotations)
     auto& l = annotations.getLayer(i);
     nlohmann::json jl;
     jl["name"] = l.getName().toStdString();
+    jl["active"] = l.isActive();
     jl["color"] = l.getColor().name().toStdString();
     nlohmann::json jf;
     jf["family"] = l.getFont().family().toStdString();
@@ -208,6 +209,7 @@ void read(const nlohmann::json& json, Annotations& annotations)
     {
       AnnotationLayer layer;
       layer.setName(QString::fromStdString(jl.value("name","Layer")));
+      layer.setActive(jl.value("active",true));
       layer.setColor(QColor(jl.value("color","#FFFF00").c_str()));
       if (jl.contains("font"))
       {

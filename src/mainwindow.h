@@ -3,6 +3,7 @@
 
 #include "project.h"
 #include "annotatedimage.h"
+#include <QList>
 #include <QMainWindow>
 #include <memory>
 
@@ -14,6 +15,7 @@ class DisplayFrame;
 class ImageWidget;
 class LogFrame;
 class MetadataTableWidget;
+class QAction;
 class QMenu;
 class QTextEdit;
 
@@ -30,6 +32,8 @@ public:
   MainWindow(QWidget *parent = nullptr);
   ~MainWindow();
 
+  void startup();
+
   QTextEdit* getBrowser();
 
 private:
@@ -38,9 +42,12 @@ private:
   void setupDisplayControlDock();
   void setupMetadataTableDock();
   void setupLoggingDock();
+  void updateRecentFilesMenu();
   void enableMenus();
   void create();
+  void openRecent(int index);
   void open();
+  void open(const QString& fn);
   void save();
   void saveAs();
   void exportToImage();
@@ -69,5 +76,7 @@ private:
   QMenu* imageContextMenu;
   std::unique_ptr<Project> project;
   QPoint lastImagePos;
+  QStringList recentProjects;
+  QList<QAction*> recentProjectsActions;
 };
 #endif // MAINWINDOW_H

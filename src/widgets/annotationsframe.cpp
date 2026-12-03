@@ -3,6 +3,7 @@
 #include "../annotation.h"
 #include "../coordinates.h"
 #include "../dialogs/layerconfigurationdialog.h"
+#include <QCheckBox>
 #include <QInputDialog>
 #include <QMenu>
 #include <QMessageBox>
@@ -25,7 +26,7 @@ AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
   connect(ui->addLayerButton,&QPushButton::clicked,this,&AnnotationsFrame::addLayer);
   connect(ui->delLayerButton,&QPushButton::clicked,this,&AnnotationsFrame::removeLayer);
   connect(ui->layerConfigButton,&QPushButton::clicked,this,&AnnotationsFrame::configureLayer);
-
+  connect(ui->activeBox,&QCheckBox::toggled,this,&AnnotationsFrame::toggleActive);
 }
 
 AnnotationsFrame::~AnnotationsFrame()
@@ -62,6 +63,15 @@ int AnnotationsFrame::getSelectedLayer() const
 
 
 
+
+void AnnotationsFrame::toggleActive(bool flag)
+{
+  int index = ui->layerBox->currentIndex();
+  AnnotationLayer& layer = annotations->getLayer(index);
+  layer.setActive(flag);
+  emit annotationsChanged();
+}
+
 void AnnotationsFrame::addLayer()
 {
   QString name = QInputDialog::getText(this,QApplication::applicationDisplayName(),"New layer name:");
@@ -97,6 +107,7 @@ void AnnotationsFrame::configureLayer()
     AnnotationLayer& layer = annotations->getLayer(index);
     layer.setName(d->getName());
     layer.setColor(d->getColor());
+    layer.setFont(d->getFont());
     update();
     emit annotationsChanged();
   }
@@ -116,6 +127,7 @@ void AnnotationsFrame::layerChanged()
   if (currentLayer >= 0)
   {
     const AnnotationLayer& layer = annotations->getLayer(currentLayer);
+    ui->activeBox->setChecked(layer.isActive());
     ui->annotationsTableWidget->setRowCount(layer.getAnnotations().size());
     int row = 0;
     for (const Annotation& a : layer.getAnnotations())

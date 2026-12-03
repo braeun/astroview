@@ -292,11 +292,12 @@ void ImageWidget::drawGrid(QPainter& p)
 
 void ImageWidget::drawAnnotations(QPainter& p, int layer)
 {
+  const AnnotationLayer& l = project->getAnnotations().getLayer(layer);
+  if (!l.isActive()) return;
   QFontMetrics fm = p.fontMetrics();
   auto clip = p.clipBoundingRect();
   int dx = QSettings().value(settings::display_text_offset_x,settings::display_text_offset_value_x).toInt();
   int dy = QSettings().value(settings::display_text_offset_y,settings::display_text_offset_value_y).toInt();
-  const AnnotationLayer& l = project->getAnnotations().getLayer(layer);
   p.setPen(l.getColor());
   p.setFont(l.getFont());
   for (const Annotation& a : l.getAnnotations())

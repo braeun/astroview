@@ -73,6 +73,10 @@ public:
 
   QString getName() const;
 
+  bool isActive() const;
+
+  void setActive(bool flag);
+
   const QColor& getColor() const;
 
   void setColor(const QColor& c);
@@ -93,6 +97,7 @@ public:
 
 private:
   QString name;
+  bool active;
   QColor color;
   QFont font;
   std::vector<Annotation> annotations;

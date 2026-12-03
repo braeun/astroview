@@ -13,6 +13,8 @@ const char* io_image_path_value = ".";
 const char* io_project_path = "io/projectpath";
 const char* io_project_path_value = ".";
 const char* io_project_filter = "io/projectfilter";
+const char* io_recent_files = "io/recentfiles";
+const int io_recent_files_max_count = 10;
 const char* io_screenshot_path = "io/screenshotpath";
 const char* io_screenshot_path_value = ".";
 
@@ -50,14 +52,16 @@ const char* setting_path = "setting/path";
 
 const char* startup_maximized = "startup/maximized";
 const bool startup_maximized_value = true;
+const char* startup_open_last = "startup/openlast";
+const bool startup_open_last_value = false;
+const char* startup_splashscreen = "startup/splashscreen";
+const bool startup_splashscreen_value = true;
+const char* startup_splashtime = "startup/splashtime";
+const int startup_splashtime_value = 2000;
 
 const char* style = "style/style";
 const char* style_value = "fusion";
 const char* style_palette = "style/palette";
 const char* style_palette_value = "";
-const char* style_splashscreen = "style/splashscreen";
-const bool style_splashscreen_value = true;
-const char* style_splashtime = "style/splashtime";
-const int style_splashtime_value = 2000;
 
 } // namespace settings

@@ -28,6 +28,7 @@ signals:
   void annotationSelected(int layer, int row);
 
 private:
+  void toggleActive(bool flag);
   void addLayer();
   void removeLayer();
   void configureLayer();

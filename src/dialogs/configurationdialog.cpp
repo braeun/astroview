@@ -63,9 +63,10 @@ void ConfigurationDialog::commitFields(QSettings &settings)
 {
   settings.setValue(settings::style,ui->styleBox->currentText());
   settings.setValue(settings::style_palette,ui->paletteBox->currentText());
-  settings.setValue(settings::style_splashscreen,ui->splashScreenBox->isChecked());
-  settings.setValue(settings::style_splashtime,ui->splashScreenTimeBox->value());
+  settings.setValue(settings::startup_splashscreen,ui->splashScreenBox->isChecked());
+  settings.setValue(settings::startup_splashtime,ui->splashScreenTimeBox->value());
   settings.setValue(settings::startup_maximized,ui->startMaximizedBox->isChecked());
+  settings.setValue(settings::startup_open_last,ui->openLastBox->isChecked());
 
 #ifdef HAVE_ASTRODB
   settings.setValue(astrodb::settings::database_driver,connectionWidget->getDriver());
@@ -97,9 +98,10 @@ void ConfigurationDialog::updateFields(const QSettings &settings)
 {
   ui->styleBox->setCurrentText(settings.value(settings::style,settings::style_value).toString());
   ui->paletteBox->setCurrentText(settings.value(settings::style_palette,settings::style_palette_value).toString());
-  ui->splashScreenBox->setChecked(settings.value(settings::style_splashscreen,settings::style_splashscreen_value).toBool());
-  ui->splashScreenTimeBox->setValue(settings.value(settings::style_splashtime,settings::style_splashtime_value).toInt());
+  ui->splashScreenBox->setChecked(settings.value(settings::startup_splashscreen,settings::startup_splashscreen_value).toBool());
+  ui->splashScreenTimeBox->setValue(settings.value(settings::startup_splashtime,settings::startup_splashtime_value).toInt());
   ui->startMaximizedBox->setChecked(settings.value(settings::startup_maximized,settings::startup_maximized_value).toBool());
+  ui->openLastBox->setChecked(settings.value(settings::startup_open_last,settings::startup_open_last_value).toBool());
 
 #ifdef HAVE_ASTRODB
   connectionWidget->setDriver(settings.value(astrodb::settings::database_driver,astrodb::settings::database_driver_value).toString());

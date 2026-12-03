@@ -2,6 +2,7 @@
 #define LAYERCONFIGURATIONDIALOG_H
 
 #include <QDialog>
+#include <QFont>
 
 namespace Ui { class LayerConfigurationDialog; }
 
@@ -19,8 +20,13 @@ public:
 
   QColor getColor() const;
 
+  QFont getFont() const;
+
 private:
+  void selectFont();
+
   Ui::LayerConfigurationDialog *ui;
+  QFont font;
 };
 
 #endif // LAYERCONFIGURATIONDIALOG_H

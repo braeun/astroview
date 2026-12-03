@@ -19,6 +19,7 @@
 #include <QSplashScreen>
 #include <QStyleFactory>
 #include <QTimer>
+#include <iostream>
 
 const char* appLogger = "app";
 const char* analyseLogger = "analyse";
@@ -109,6 +110,7 @@ void createMainwindow()
     mainwindow->showMaximized();
   else
     mainwindow->show();
+  mainwindow->startup();
   if (splash) splash->finish(mainwindow);
   splash = nullptr;
 }
@@ -165,9 +167,9 @@ int main(int argc, char *argv[])
   if (!palette.isEmpty()) QApplication::setPalette(PaletteFactory::getPalette(palette));
 
   int splashtime = 0;
-  if (settings.value(settings::style_splashscreen,settings::style_splashscreen_value).toBool())
+  if (settings.value(settings::startup_splashscreen,settings::startup_splashscreen_value).toBool())
   {
-    splashtime = settings.value(settings::style_splashtime,settings::style_splashtime_value).toInt();
+    splashtime = settings.value(settings::startup_splashtime,settings::startup_splashtime_value).toInt();
   }
   int64_t splashStart = 0;
   if (splashtime > 0)
@@ -201,6 +203,8 @@ int main(int argc, char *argv[])
   a.processEvents();
   /* startup */
   int ret = a.exec();
+  // std::cout << "cleanup" << std::endl;
+  // astrodb::Database::disconnectAll();
   delete mainwindow;
   return ret;
 }

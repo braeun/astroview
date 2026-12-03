@@ -13,6 +13,8 @@ extern const char* io_image_path_value;
 extern const char* io_project_path;
 extern const char* io_project_path_value;
 extern const char* io_project_filter;
+extern const char* io_recent_files;
+extern const int io_recent_files_max_count;
 extern const char* io_screenshot_path;
 extern const char* io_screenshot_path_value;
 
@@ -49,15 +51,17 @@ extern const char* setting_path;
 
 extern const char* startup_maximized;
 extern const bool startup_maximized_value;
+extern const char* startup_open_last;
+extern const bool startup_open_last_value;
+extern const char* startup_splashscreen;
+extern const bool startup_splashscreen_value;
+extern const char* startup_splashtime;
+extern const int startup_splashtime_value;
 
 extern const char* style;
 extern const char* style_value;
 extern const char* style_palette;
 extern const char* style_palette_value;
-extern const char* style_splashscreen;
-extern const bool style_splashscreen_value;
-extern const char* style_splashtime;
-extern const int style_splashtime_value;
 
 } // namespace settings
 

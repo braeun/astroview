@@ -77,3 +77,9 @@ if (EXIV2_FOUND)
   )
 endif()
 
+
+install(TARGETS astroview
+  RUNTIME DESTINATION bin
+  LIBRARY DESTINATION lib
+  ARCHIVE DESTINATION lib
+)
