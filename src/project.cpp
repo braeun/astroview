@@ -37,12 +37,12 @@ void Project::setImage(const QString& filename, const QImage& img, const ImageMe
   metadata = data;
 }
 
-QString  Project::getImageFilename() const
+QString Project::getImageFilename() const
 {
   return imageFilename;
 }
 
-QImage  Project::getImage() const
+QImage Project::getImage() const
 {
   return image;
 }

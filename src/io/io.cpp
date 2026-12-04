@@ -38,6 +38,28 @@ std::unique_ptr<Project> create(const QString& name, Project::Type type, const Q
   return project;
 }
 
+void reset_image(Project* project, const QString& imageFilename)
+{
+  ImageIOHandler* handler = ImageIOFactory::getInstance()->getHandler(imageFilename);
+  if (handler)
+  {
+    QImage img = handler->readImage();
+    if (!img.isNull())
+    {
+      ImageMetadata data = handler->readMetadata();
+      project->setImage(imageFilename,img,data);
+    }
+    else
+    {
+      spdlog::get(appLogger)->warn("Failed to read image: "+imageFilename.toStdString());
+    }
+  }
+  else
+  {
+    spdlog::get(appLogger)->warn("Unknown image format: "+imageFilename.toStdString());
+  }
+}
+
 nlohmann::json write(const Annotations& annotations)
 {
   nlohmann::json json;
@@ -366,7 +388,9 @@ std::unique_ptr<Project> read(const QString& filename)
         int fmt = ji.value("format",QImage::Format_Grayscale8);
         int bytesPerLine = ji.value("bytesperline",0);
         const auto& jp = ji["pixels"];
-        QImage img(jp.get_binary().data(),w,h,bytesPerLine,QImage::Format(fmt));
+//        QImage img(jp.get_binary().data(),w,h,bytesPerLine,QImage::Format(fmt));
+        QImage img(w,h,QImage::Format(fmt));
+        memcpy(img.bits(),jp.get_binary().data(),img.sizeInBytes());
         project->setImage(imageFilename,img,metadata);
       }
       return project;

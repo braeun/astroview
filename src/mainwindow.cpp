@@ -12,6 +12,7 @@
 #include "dialogs/textinfodialog.h"
 #include "io/annotationiohandler.h"
 #include "io/io.h"
+#include "io/imageiofactory.h"
 #include "io/qtimageio.h"
 #include "widgets/annotationframe.h"
 #include "widgets/annotationsframe.h"
@@ -87,6 +88,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(ui->actionSave_As,&QAction::triggered,this,&MainWindow::saveAs);
   connect(ui->actionExport,&QAction::triggered,this,&MainWindow::exportToImage);
   connect(ui->actionQuit,&QAction::triggered,this,&MainWindow::close);
+  connect(ui->actionReset_image,&QAction::triggered,this,&MainWindow::resetImage);
   connect(ui->actionPreferences,&QAction::triggered,this,&MainWindow::preferences);
   connect(ui->actionBody_Coordinates,&QAction::triggered,this,&MainWindow::fitBodyCoordinates);
   connect(ui->actionShow_Body_Coordinates_Fit,&QAction::triggered,this,&MainWindow::showBodyCoordinatesFit);
@@ -222,6 +224,7 @@ void MainWindow::enableMenus()
   ui->actionSave->setEnabled(project.get());
   ui->actionSave_As->setEnabled(project.get());
   ui->actionShow_Body_Coordinates_Fit->setEnabled(project->getBodyCoordinates());
+  ui->actionReset_image->setEnabled(project.get());
   ui->actionProject_Info->setEnabled(project.get());
 }
 
@@ -365,6 +368,25 @@ void MainWindow::exportToImage()
     {
       QMessageBox::warning(this,QApplication::applicationDisplayName(),"Failed to export image!");
     }
+  }
+}
+
+void MainWindow::resetImage()
+{
+  QString path = QSettings().value(settings::io_image_path,settings::io_image_path_value).toString();
+  QString fn = project->getImageFilename();
+  if (QFileInfo::exists(fn))
+  {
+    path = fn;
+  }
+  fn = QFileDialog::getOpenFileName(this,QApplication::applicationDisplayName(),path,ImageIOFactory::getInstance()->getReadFilters());
+  if (!fn.isNull())
+  {
+    QFileInfo info(fn);
+    QSettings().setValue(settings::io_image_path,info.absolutePath());
+    io::reset_image(project.get(),fn);
+    imageWidget->update();
+    metadataTableWidget->setData(project->getImageMetadata());
   }
 }
 

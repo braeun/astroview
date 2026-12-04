@@ -46,6 +46,11 @@ void ImageWidget::setBrightness(int b)
   if (project)
   {
     image = project->getImage();
+    // if (b / 10 == 1)
+    // {
+    //   update();
+    //   return;
+    // }
     if (image.format() == QImage::Format_Grayscale8)
     {
       uchar* ptr = image.bits();

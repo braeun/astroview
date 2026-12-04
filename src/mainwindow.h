@@ -51,6 +51,7 @@ private:
   void save();
   void saveAs();
   void exportToImage();
+  void resetImage();
   void preferences();
   void fitBodyCoordinates();
   void showBodyCoordinatesFit();
