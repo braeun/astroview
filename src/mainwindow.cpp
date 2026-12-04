@@ -392,7 +392,7 @@ void MainWindow::fitBodyCoordinates()
 {
   std::vector<PixelCoordinate> xy;
   std::vector<WorldCoordinate> lb;
-  for (const Annotation& a : project->getAnnotations().getLayer(0).getAnnotations())
+  for (const Annotation& a : project->getAnnotations().getLayer(0).getAll())
   {
     if (a.getCoordinate().has_value())
     {
@@ -513,7 +513,7 @@ void MainWindow::annotate()
     a.setText(d->getText());
     a.setNotes(d->getNotes());
     a.setCoordinate(d->getCoordinate());
-    project->getAnnotations().addAnnotation(annotationsFrame->getSelectedLayer(),a);
+    project->getAnnotations().getLayer(annotationsFrame->getSelectedLayer()).add(a);
     annotationsFrame->update();
   }
   d->deleteLater();
@@ -527,7 +527,7 @@ void MainWindow::annotationSelected(int layer, int row)
   }
   else
   {
-    Annotation* a = &project->getAnnotations().getLayer(layer).getAnnotation(row);
+    Annotation* a = &project->getAnnotations().getLayer(layer).at(row);
     annotationFrame->setAnnotation(a);
   }
 }

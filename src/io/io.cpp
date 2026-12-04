@@ -56,7 +56,7 @@ nlohmann::json write(const Annotations& annotations)
     jf["italic"] = l.getFont().italic();
     jl["font"] = jf;
     nlohmann::json ja;
-    for (const auto& a : l.getAnnotations())
+    for (const auto& a : l.getAll())
     {
       nlohmann::json jan;
       jan["x"] = a.getPosition().x;
@@ -246,7 +246,7 @@ void read(const nlohmann::json& json, Annotations& annotations)
             c.y = jc.value("y",0.0);
             a.setCoordinate(c);
           }
-          layer.addAnnotation(a);
+          layer.add(a);
         }
       }
       a.addLayer(layer);

@@ -300,7 +300,7 @@ void ImageWidget::drawAnnotations(QPainter& p, int layer)
   int dy = QSettings().value(settings::display_text_offset_y,settings::display_text_offset_value_y).toInt();
   p.setPen(l.getColor());
   p.setFont(l.getFont());
-  for (const Annotation& a : l.getAnnotations())
+  for (const Annotation& a : l.getAll())
   {
     QString txt = a.getText();
     QPoint pt = a.getPoint() * scale;

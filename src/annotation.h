@@ -85,15 +85,23 @@ public:
 
   void setFont(const QFont& f);
 
-  void addAnnotation(const Annotation& a);
+  size_t size() const;
 
-  const Annotation& getAnnotation(size_t index) const;
+  void add(const Annotation& a);
 
-  Annotation& getAnnotation(size_t index);
+  const Annotation& at(size_t index) const;
 
-  const std::vector<Annotation>& getAnnotations() const;
+  Annotation& at(size_t index);
 
-  void setAnnotations(const std::vector<Annotation>& a);
+  Annotation erase(size_t index);
+
+  const std::vector<Annotation>& getAll() const;
+
+  void setAll(const std::vector<Annotation>& a);
+
+  const Annotation& operator[](size_t index) const;
+
+  Annotation& operator[](size_t index);
 
 private:
   QString name;
@@ -125,7 +133,7 @@ public:
 
   void removeLayer(size_t index);
 
-  void addAnnotation(size_t layer, const Annotation& a);
+  // void addAnnotation(size_t layer, const Annotation& a);
 
 private:
   std::vector<AnnotationLayer> layers;

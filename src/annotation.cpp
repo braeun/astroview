@@ -156,29 +156,51 @@ void AnnotationLayer::setFont(const QFont& f)
   font = f;
 }
 
-void AnnotationLayer::addAnnotation(const Annotation& a)
+size_t AnnotationLayer::size() const
+{
+  return annotations.size();
+}
+
+void AnnotationLayer::add(const Annotation& a)
 {
   annotations.push_back(a);
 }
 
-const Annotation& AnnotationLayer::getAnnotation(size_t index) const
+const Annotation& AnnotationLayer::at(size_t index) const
 {
   return annotations.at(index);
 }
 
-Annotation& AnnotationLayer::getAnnotation(size_t index)
+Annotation& AnnotationLayer::at(size_t index)
 {
   return annotations.at(index);
 }
 
-const std::vector<Annotation>& AnnotationLayer::getAnnotations() const
+Annotation AnnotationLayer::erase(size_t index)
+{
+  Annotation a = annotations.at(index);
+  annotations.erase(annotations.begin()+index);
+  return a;
+}
+
+const std::vector<Annotation>& AnnotationLayer::getAll() const
 {
   return annotations;
 }
 
-void AnnotationLayer::setAnnotations(const std::vector<Annotation>& a)
+void AnnotationLayer::setAll(const std::vector<Annotation>& a)
 {
   annotations = a;
+}
+
+const Annotation& AnnotationLayer::operator[](size_t index) const
+{
+  return at(index);
+}
+
+Annotation& AnnotationLayer::operator[](size_t index)
+{
+  return at(index);
 }
 
 
@@ -224,7 +246,7 @@ void Annotations::removeLayer(size_t index)
   layers.erase(layers.begin()+index);
 }
 
-void Annotations::addAnnotation(size_t layer, const Annotation& a)
-{
-  layers.at(layer).addAnnotation(a);
-}
+// void Annotations::addAnnotation(size_t layer, const Annotation& a)
+// {
+//   layers.at(layer).add(a);
+// }

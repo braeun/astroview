@@ -36,6 +36,8 @@ private:
   void layerChanged();
   void layerRenamed(const QString& text);
   void deleteSelected();
+  void moveSelectedTo(int index);
+  void copySelectedTo(int index);
   void cellChanged(int row, int col);
   void cellClicked(int row, int col);
   // void notesChanged();
@@ -43,6 +45,8 @@ private:
   Ui::AnnotationsFrame *ui;
   Annotations* annotations;
   QMenu* contextMenu;
+  QList<QAction*> moveActions;
+  QList<QAction*> copyActions;
   int currentLayer;
   int currentRow;
 };

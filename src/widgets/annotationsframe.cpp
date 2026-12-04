@@ -3,10 +3,13 @@
 #include "../annotation.h"
 #include "../coordinates.h"
 #include "../dialogs/layerconfigurationdialog.h"
+#include "../dialogs/selectlayerdialog.h"
 #include <QCheckBox>
 #include <QInputDialog>
 #include <QMenu>
 #include <QMessageBox>
+
+static const int max_layer_menu = 5;
 
 AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
   ui(new Ui::AnnotationsFrame),
@@ -18,6 +21,28 @@ AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
 
   contextMenu = new QMenu(this);
   contextMenu->addAction("Delete Selected...",this,&AnnotationsFrame::deleteSelected);
+  QMenu* moveMenu = new QMenu("Move To");
+  for (int i=0;i<max_layer_menu;++i)
+  {
+    QAction* a = moveMenu->addAction("",this,[this,i](){ moveSelectedTo(i); });
+    a->setDisabled(true);
+    a->setVisible(false);
+    moveActions.push_back(a);
+  }
+  moveMenu->addSeparator();
+  moveMenu->addAction("Other...",this,[this](){ moveSelectedTo(-1); });
+  contextMenu->addMenu(moveMenu);
+  QMenu* copyMenu = new QMenu("Copy To");
+  for (int i=0;i<max_layer_menu;++i)
+  {
+    QAction* a = copyMenu->addAction("",this,[this,i](){ copySelectedTo(i); });
+    a->setDisabled(true);
+    a->setVisible(false);
+    copyActions.push_back(a);
+  }
+  copyMenu->addSeparator();
+  copyMenu->addAction("Other...",this,[this](){copySelectedTo(-1); });
+  contextMenu->addMenu(copyMenu);
 
   connect(ui->layerBox,&QComboBox::currentIndexChanged,this,&AnnotationsFrame::layerChanged);
   connect(ui->annotationsTableWidget,&QTableWidget::customContextMenuRequested,this,&AnnotationsFrame::contextMenuRequested);
@@ -43,11 +68,34 @@ void AnnotationsFrame::setAnnotations(Annotations* a)
 void AnnotationsFrame::update()
 {
   QSignalBlocker block(ui->layerBox);
+  for (QAction* a : moveActions)
+  {
+    a->setDisabled(true);
+    a->setVisible(false);
+  }
+  for (QAction* a : copyActions)
+  {
+    a->setDisabled(true);
+    a->setVisible(false);
+  }
   int layer = ui->layerBox->currentIndex();
+  if (layer < 0) layer = 0;
   ui->layerBox->clear();
   for (size_t index=0;index<annotations->getLayerCount();++index)
   {
     ui->layerBox->addItem(annotations->getLayer(index).getName());
+    if (index < max_layer_menu)
+    {
+      QAction* a;
+      a = moveActions[index];
+      a->setText(annotations->getLayer(index).getName());
+      a->setDisabled(index==layer);
+      a->setVisible(true);
+      a =copyActions[index];
+      a->setText(annotations->getLayer(index).getName());
+      a->setDisabled(index==layer);
+      a->setVisible(true);
+    }
   }
   if (layer >= 0 && layer < annotations->getLayerCount())
   {
@@ -77,11 +125,10 @@ void AnnotationsFrame::addLayer()
   QString name = QInputDialog::getText(this,QApplication::applicationDisplayName(),"New layer name:");
   if (!name.isEmpty())
   {
-    QSignalBlocker block(ui->layerBox);
     annotations->addLayer(name);
-    ui->layerBox->addItem(name);
+    update();
     ui->layerBox->setCurrentIndex(annotations->getLayerCount()-1);
-    layerChanged();
+    emit annotationsChanged();
   }
 }
 
@@ -128,9 +175,9 @@ void AnnotationsFrame::layerChanged()
   {
     const AnnotationLayer& layer = annotations->getLayer(currentLayer);
     ui->activeBox->setChecked(layer.isActive());
-    ui->annotationsTableWidget->setRowCount(layer.getAnnotations().size());
+    ui->annotationsTableWidget->setRowCount(layer.size());
     int row = 0;
-    for (const Annotation& a : layer.getAnnotations())
+    for (const Annotation& a : layer.getAll())
     {
       ui->annotationsTableWidget->setItem(row,0,new QTableWidgetItem(QString::number(a.getPosition().x)));
       ui->annotationsTableWidget->setItem(row,1,new QTableWidgetItem(QString::number(a.getPosition().y)));
@@ -157,7 +204,7 @@ void AnnotationsFrame::deleteSelected()
     emit annotationSelected(-1,-1);
     std::vector<Annotation> list;
     int row = 0;
-    for (const Annotation& a : annotations->getLayer(currentLayer).getAnnotations())
+    for (const Annotation& a : annotations->getLayer(currentLayer).getAll())
     {
       if (!ui->annotationsTableWidget->selectionModel()->isRowSelected(row))
       {
@@ -165,7 +212,81 @@ void AnnotationsFrame::deleteSelected()
       }
       ++row;
     }
-    annotations->getLayer(currentLayer).setAnnotations(list);
+    annotations->getLayer(currentLayer).setAll(list);
+    emit annotationsChanged();
+    update();
+  }
+}
+
+void AnnotationsFrame::moveSelectedTo(int index)
+{
+  if (currentLayer >= 0)
+  {
+    if (index < 0)
+    {
+      SelectLayerDialog* d = new SelectLayerDialog(annotations,this);
+      if (!d->exec())
+      {
+        return;
+      }
+      index = d->getLayer();
+    }
+    emit annotationSelected(-1,-1);
+    std::vector<Annotation> list;
+    std::vector<Annotation> remaining;
+    int row = 0;
+    for (const Annotation& a : annotations->getLayer(currentLayer).getAll())
+    {
+      if (ui->annotationsTableWidget->selectionModel()->isRowSelected(row))
+      {
+        list.push_back(a);
+      }
+      else
+      {
+        remaining.push_back(a);
+      }
+      ++row;
+    }
+    annotations->getLayer(currentLayer).setAll(remaining);
+    AnnotationLayer& layer = annotations->getLayer(index);
+    for (const Annotation& a : list)
+    {
+      layer.add(a);
+    }
+    emit annotationsChanged();
+    update();
+  }
+}
+
+void AnnotationsFrame::copySelectedTo(int index)
+{
+  if (currentLayer >= 0)
+  {
+    if (index < 0)
+    {
+      SelectLayerDialog* d = new SelectLayerDialog(annotations,this);
+      if (!d->exec())
+      {
+        return;
+      }
+      index = d->getLayer();
+    }
+    emit annotationSelected(-1,-1);
+    std::vector<Annotation> list;
+    int row = 0;
+    for (const Annotation& a : annotations->getLayer(currentLayer).getAll())
+    {
+      if (ui->annotationsTableWidget->selectionModel()->isRowSelected(row))
+      {
+        list.push_back(a);
+      }
+      ++row;
+    }
+    AnnotationLayer& layer = annotations->getLayer(index);
+    for (const Annotation& a : list)
+    {
+      layer.add(a);
+    }
     emit annotationsChanged();
     update();
   }
@@ -176,7 +297,7 @@ void AnnotationsFrame::cellChanged(int row, int col)
   if (currentLayer >= 0)
   {
     QString s = ui->annotationsTableWidget->item(row,col)->text();
-    Annotation& a = annotations->getLayer(currentLayer).getAnnotation(row);
+    Annotation& a = annotations->getLayer(currentLayer).at(row);
     switch (col)
     {
       case 0:

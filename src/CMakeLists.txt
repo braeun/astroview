@@ -35,6 +35,7 @@ add_executable(astroview
   widgets/logframe.cpp widgets/logframe.h widgets/logframe.ui
   widgets/metadatatablewidget.cpp widgets/metadatatablewidget.h widgets/metadatatablewidget.ui
   widgets/qtcolorbutton.cpp widgets/qtcolorbutton.h
+  dialogs/selectlayerdialog.h dialogs/selectlayerdialog.cpp dialogs/selectlayerdialog.ui
 )
 
 target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})

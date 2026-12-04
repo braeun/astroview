@@ -20,7 +20,7 @@ bool AnnotationJsonIO::write(const QString& imgFilename, const Annotations& anno
     nlohmann::json jl;
     jl["name"] = l.getName().toStdString();
     nlohmann::json ja;
-    for (const auto& a : l.getAnnotations())
+    for (const auto& a : l.getAll())
     {
       nlohmann::json jan;
       jan["x"] = a.getPosition().x;
@@ -108,7 +108,7 @@ bool AnnotationJsonIO::read(const QString& imgFilename, Annotations& annotations
             c.y = jc.value("y",0.0);
             a.setCoordinate(c);
           }
-          layer.addAnnotation(a);
+          layer.add(a);
         }
       }
       a.addLayer(layer);
