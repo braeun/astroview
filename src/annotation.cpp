@@ -246,7 +246,14 @@ void Annotations::removeLayer(size_t index)
   layers.erase(layers.begin()+index);
 }
 
-// void Annotations::addAnnotation(size_t layer, const Annotation& a)
-// {
-//   layers.at(layer).add(a);
-// }
+QStringList Annotations::getLayerNames()
+{
+  QStringList list;
+  for (const auto& layer : layers)
+  {
+    list.push_back(layer.getName());
+  }
+  return list;
+}
+
+

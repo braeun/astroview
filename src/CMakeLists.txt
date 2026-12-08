@@ -36,6 +36,7 @@ add_executable(astroview
   widgets/metadatatablewidget.cpp widgets/metadatatablewidget.h widgets/metadatatablewidget.ui
   widgets/qtcolorbutton.cpp widgets/qtcolorbutton.h
   dialogs/selectlayerdialog.h dialogs/selectlayerdialog.cpp dialogs/selectlayerdialog.ui
+  dialogs/fitbodycoordinatesdialog.h dialogs/fitbodycoordinatesdialog.cpp dialogs/fitbodycoordinatesdialog.ui
 )
 
 target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})

@@ -11,10 +11,10 @@ if (!(x)) { throw (std::runtime_error("Put your message here")); }
 
 extern const char* analyseLogger;
 
-BodyCoordinates::BodyCoordinates():
-  l0(0),
-  b0(0),
-  r(1737400.0),
+BodyCoordinates::BodyCoordinates(double radius, double l0, double b0):
+  l0(l0),
+  b0(b0),
+  r(radius),
   xNeg(false),
   yNeg(false),
   scale(1.0),

@@ -8,18 +8,21 @@
 class BodyCoordinates
 {
 public:
-  BodyCoordinates();
+  BodyCoordinates(double radius, double l0=0.0, double b0=0.0);
 
   double getL0() const;
 
+  [[deprecated]]
   void setL0(double v);
 
   double getB0() const;
 
+  [[deprecated]]
   void setB0(double v);
 
   double getR() const;
 
+  [[deprecated]]
   void setR(double v);
 
   int getImgWidth() const;

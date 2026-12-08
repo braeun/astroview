@@ -133,7 +133,7 @@ public:
 
   void removeLayer(size_t index);
 
-  // void addAnnotation(size_t layer, const Annotation& a);
+  QStringList getLayerNames();
 
 private:
   std::vector<AnnotationLayer> layers;

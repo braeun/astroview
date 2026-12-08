@@ -7,6 +7,7 @@
 #include "dialogs/aboutdialog.h"
 #include "dialogs/annotationdialog.h"
 #include "dialogs/configurationdialog.h"
+#include "dialogs/fitbodycoordinatesdialog.h"
 #include "dialogs/newprojectdialog.h"
 #include "dialogs/projectinfodialog.h"
 #include "dialogs/textinfodialog.h"
@@ -412,23 +413,33 @@ void MainWindow::preferences()
 
 void MainWindow::fitBodyCoordinates()
 {
-  std::vector<PixelCoordinate> xy;
-  std::vector<WorldCoordinate> lb;
-  for (const Annotation& a : project->getAnnotations().getLayer(0).getAll())
+  FitBodyCoordinatesDialog* d = new FitBodyCoordinatesDialog(project->getAnnotations().getLayerNames(),this);
+  if (d->exec())
   {
-    if (a.getCoordinate().has_value())
+    if (d->getRadius() <= 1.0)
     {
-      xy.push_back(a.getPosition());
-      lb.push_back(a.getCoordinate().value());
+      QMessageBox::warning(this,QApplication::applicationDisplayName(),"Illegal body radius specified!");
+      return;
+    }
+    std::vector<PixelCoordinate> xy;
+    std::vector<WorldCoordinate> lb;
+    for (const Annotation& a : project->getAnnotations().getLayer(d->getLayer()).getAll())
+    {
+      if (a.getCoordinate().has_value())
+      {
+        xy.push_back(a.getPosition());
+        lb.push_back(a.getCoordinate().value());
+      }
+    }
+    auto bc = std::make_unique<BodyCoordinates>(d->getRadius(),d->getL0(),d->getB0());
+    if (bc->fitScale(xy,lb,project->getImage().width(),project->getImage().height()))
+    {
+      project->setBodyCoordinates(std::move(bc));
+      ui->actionShow_Body_Coordinates_Fit->setEnabled(true);
+      imageWidget->update();
     }
   }
-  auto bc = std::make_unique<BodyCoordinates>();
-  if (bc->fitScale(xy,lb,project->getImage().width(),project->getImage().height()))
-  {
-    project->setBodyCoordinates(std::move(bc));
-    ui->actionShow_Body_Coordinates_Fit->setEnabled(true);
-    imageWidget->update();
-  }
+  d->deleteLater();
 }
 
 void MainWindow::showBodyCoordinatesFit()

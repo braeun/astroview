@@ -301,10 +301,10 @@ ImageMetadata readImageMetadata(const nlohmann::json& json)
 
 std::unique_ptr<BodyCoordinates> readBodyCoordinates(const nlohmann::json& json)
 {
-  auto bc = std::make_unique<BodyCoordinates>();
-  bc->setL0(json.value("l0",0.0));
-  bc->setB0(json.value("b0",0.0));
-  bc->setR(json.value("r",0.0));
+  double r = json.value("r",0.0);
+  double l0 = json.value("l0",0.0);
+  double b0 = json.value("b0",0.0);
+  auto bc = std::make_unique<BodyCoordinates>(r,l0,b0);
   bc->setImgWidth(json.value("imgwidth",0));
   bc->setImgHeight(json.value("imgheight",0));
   bc->setXNeg(json.value("xneg",false));
