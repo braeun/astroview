@@ -4,6 +4,7 @@
 #include <QFrame>
 
 class Annotations;
+class QListWidgetItem;
 class QMenu;
 
 namespace Ui {
@@ -28,7 +29,7 @@ signals:
   void annotationSelected(int layer, int row);
 
 private:
-  void toggleActive(bool flag);
+  void toggleActive(QListWidgetItem *item);
   void addLayer();
   void removeLayer();
   void configureLayer();

@@ -44,14 +44,14 @@ AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
   copyMenu->addAction("Other...",this,[this](){copySelectedTo(-1); });
   contextMenu->addMenu(copyMenu);
 
-  connect(ui->layerBox,&QComboBox::currentIndexChanged,this,&AnnotationsFrame::layerChanged);
+  connect(ui->layerListWidget,&QListWidget::currentRowChanged,this,&AnnotationsFrame::layerChanged);
   connect(ui->annotationsTableWidget,&QTableWidget::customContextMenuRequested,this,&AnnotationsFrame::contextMenuRequested);
   connect(ui->annotationsTableWidget,&QTableWidget::cellChanged,this,&AnnotationsFrame::cellChanged);
   connect(ui->annotationsTableWidget,&QTableWidget::cellClicked,this,&AnnotationsFrame::cellClicked);
   connect(ui->addLayerButton,&QPushButton::clicked,this,&AnnotationsFrame::addLayer);
   connect(ui->delLayerButton,&QPushButton::clicked,this,&AnnotationsFrame::removeLayer);
   connect(ui->layerConfigButton,&QPushButton::clicked,this,&AnnotationsFrame::configureLayer);
-  connect(ui->activeBox,&QCheckBox::toggled,this,&AnnotationsFrame::toggleActive);
+  connect(ui->layerListWidget,&QListWidget::itemChanged,this,&AnnotationsFrame::toggleActive);
 }
 
 AnnotationsFrame::~AnnotationsFrame()
@@ -67,7 +67,7 @@ void AnnotationsFrame::setAnnotations(Annotations* a)
 
 void AnnotationsFrame::update()
 {
-  QSignalBlocker block(ui->layerBox);
+  QSignalBlocker block(ui->layerListWidget);
   for (QAction* a : moveActions)
   {
     a->setDisabled(true);
@@ -78,14 +78,18 @@ void AnnotationsFrame::update()
     a->setDisabled(true);
     a->setVisible(false);
   }
-  int layer = ui->layerBox->currentIndex();
+  int layer = ui->layerListWidget->currentRow();
   if (layer < 0) layer = 0;
-  ui->layerBox->clear();
+  ui->layerListWidget->clear();
   if (annotations)
   {
     for (size_t index=0;index<annotations->getLayerCount();++index)
     {
-      ui->layerBox->addItem(annotations->getLayer(index).getName());
+      QListWidgetItem *item= new QListWidgetItem(annotations->getLayer(index).getName());
+      item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+      item->setCheckState(annotations->getLayer(index).isActive()?Qt::Checked:Qt::Unchecked);
+      ui->layerListWidget->addItem(item);
+//      ui->layerListWidget->addItem(annotations->getLayer(index).getName());
       if (index < max_layer_menu)
       {
         QAction* a;
@@ -93,7 +97,7 @@ void AnnotationsFrame::update()
         a->setText(annotations->getLayer(index).getName());
         a->setDisabled(index==layer);
         a->setVisible(true);
-        a =copyActions[index];
+        a = copyActions[index];
         a->setText(annotations->getLayer(index).getName());
         a->setDisabled(index==layer);
         a->setVisible(true);
@@ -101,7 +105,7 @@ void AnnotationsFrame::update()
     }
     if (layer >= 0 && layer < annotations->getLayerCount())
     {
-      ui->layerBox->setCurrentIndex(layer);
+      ui->layerListWidget->setCurrentRow(layer);
     }
   }
   layerChanged();
@@ -109,19 +113,19 @@ void AnnotationsFrame::update()
 
 int AnnotationsFrame::getSelectedLayer() const
 {
-  return ui->layerBox->currentIndex();
+  return ui->layerListWidget->currentRow();
 }
 
 
 
 
-void AnnotationsFrame::toggleActive(bool flag)
+void AnnotationsFrame::toggleActive(QListWidgetItem *item)
 {
-  if (annotations)
+  if (annotations && item)
   {
-    int index = ui->layerBox->currentIndex();
+    int index = ui->layerListWidget->row(item);
     AnnotationLayer& layer = annotations->getLayer(index);
-    layer.setActive(flag);
+    layer.setActive(item->checkState()==Qt::Checked);
     emit annotationsChanged();
   }
 }
@@ -133,7 +137,7 @@ void AnnotationsFrame::addLayer()
   {
     annotations->addLayer(name);
     update();
-    ui->layerBox->setCurrentIndex(annotations->getLayerCount()-1);
+    ui->layerListWidget->setCurrentRow(annotations->getLayerCount()-1);
     emit annotationsChanged();
   }
 }
@@ -145,7 +149,7 @@ void AnnotationsFrame::removeLayer()
     QMessageBox::information(this,QApplication::applicationDisplayName(),"The last layer cannot be removed!");
     return;
   }
-  int index = ui->layerBox->currentIndex();
+  int index = ui->layerListWidget->currentRow();
   annotations->removeLayer(index);
   update();
   emit annotationsChanged();
@@ -153,7 +157,7 @@ void AnnotationsFrame::removeLayer()
 
 void AnnotationsFrame::configureLayer()
 {
-  int index = ui->layerBox->currentIndex();
+  int index = ui->layerListWidget->currentRow();
   LayerConfigurationDialog* d = new LayerConfigurationDialog(annotations->getLayer(index),this);
   if (d->exec())
   {
@@ -178,11 +182,11 @@ void AnnotationsFrame::layerChanged()
   ui->annotationsTableWidget->clearContents();
   if (annotations)
   {
-    currentLayer = ui->layerBox->currentIndex();
+    currentLayer = ui->layerListWidget->currentRow();
     if (currentLayer >= 0)
     {
       const AnnotationLayer& layer = annotations->getLayer(currentLayer);
-      ui->activeBox->setChecked(layer.isActive());
+      // ui->activeBox->setChecked(layer.isActive());
       ui->annotationsTableWidget->setRowCount(layer.size());
       int row = 0;
       for (const Annotation& a : layer.getAll())
