@@ -37,6 +37,7 @@
 #include <QMessageBox>
 #include <QSettings>
 #include <QTextStream>
+#include <iostream>
 
 extern const char* appLogger;
 
@@ -132,7 +133,9 @@ void MainWindow::startup()
   QSettings settings;
   if (!recentProjects.empty() && settings.value(settings::startup_open_last,settings::startup_open_last_value).toBool())
   {
-    open(recentProjects.front());
+    /* open() changes the list -> do not use the reference returned by front() */
+    QString fn = recentProjects.front();
+    open(fn);
   }
 }
 
@@ -283,7 +286,9 @@ void MainWindow::openRecent(int index)
 {
   if (index >= 0 && index < recentProjects.size())
   {
-    open(recentProjects[index]);
+    /* open() changes the list -> do not use the reference returned by operator[] */
+    QString fn = recentProjects[index];
+    open(fn);
   }
 }
 
@@ -317,7 +322,7 @@ void MainWindow::open(const QString& fn)
   }
   spdlog::get(appLogger)->info("Opened project "+fn.toStdString());
   recentProjects.removeAll(fn);
-  recentProjects.insert(0,fn);
+  recentProjects.push_front(fn);
   while (recentProjects.size() > settings::io_recent_files_max_count)
   {
     recentProjects.pop_back();
