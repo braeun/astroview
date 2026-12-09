@@ -34,7 +34,7 @@ private:
   void configureLayer();
   void contextMenuRequested(const QPoint &pos);
   void layerChanged();
-  void layerRenamed(const QString& text);
+  // void layerRenamed(const QString& text);
   void deleteSelected();
   void moveSelectedTo(int index);
   void copySelectedTo(int index);

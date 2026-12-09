@@ -30,6 +30,7 @@
 #include <astrodb-guiqt/dbinfodialog.h>
 #endif
 #include <spdlog/spdlog.h>
+#include <QCloseEvent>
 #include <QDockWidget>
 #include <QFileDialog>
 #include <QMenu>
@@ -141,6 +142,20 @@ QTextEdit* MainWindow::getBrowser()
 }
 
 
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+  if (project)
+  {
+    if (QMessageBox::question(this,QApplication::applicationDisplayName(),
+                              "Really quit?\nUnsaved data will be lost!") != QMessageBox::Yes)
+    {
+      event->ignore();
+      return;
+    }
+  }
+  event->accept();
+}
+
 
 void MainWindow::setupAnnotationsDock()
 {
@@ -229,12 +244,24 @@ void MainWindow::enableMenus()
   ui->actionProject_Info->setEnabled(project.get());
 }
 
+void MainWindow::closeProject()
+{
+  if (project)
+  {
+    displayFrame->displayProject(nullptr);
+    annotationsFrame->setAnnotations(nullptr);
+    metadataTableWidget->setData(ImageMetadata());
+    project.reset();
+  }
+}
+
 void MainWindow::create()
 {
   NewProjectDialog* d = new NewProjectDialog(this);
   if (d->exec())
   {
     QApplication::setOverrideCursor(Qt::BusyCursor);
+    closeProject();
     project = io::create(d->getName(),d->getType(),d->getImageFilename());
     QApplication::restoreOverrideCursor();
     if (project)
@@ -277,6 +304,7 @@ void MainWindow::open()
 void MainWindow::open(const QString& fn)
 {
   QApplication::setOverrideCursor(Qt::BusyCursor);
+  closeProject();
   project = io::read(fn);
   project->setFilename(fn);
   QApplication::restoreOverrideCursor();

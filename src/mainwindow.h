@@ -36,6 +36,9 @@ public:
 
   QTextEdit* getBrowser();
 
+protected:
+  void closeEvent(QCloseEvent* event) override;
+
 private:
   void setupAnnotationsDock();
   void setupAnnotationDock();
@@ -44,6 +47,7 @@ private:
   void setupLoggingDock();
   void updateRecentFilesMenu();
   void enableMenus();
+  void closeProject();
   void create();
   void openRecent(int index);
   void open();

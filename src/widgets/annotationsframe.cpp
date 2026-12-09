@@ -81,25 +81,28 @@ void AnnotationsFrame::update()
   int layer = ui->layerBox->currentIndex();
   if (layer < 0) layer = 0;
   ui->layerBox->clear();
-  for (size_t index=0;index<annotations->getLayerCount();++index)
+  if (annotations)
   {
-    ui->layerBox->addItem(annotations->getLayer(index).getName());
-    if (index < max_layer_menu)
+    for (size_t index=0;index<annotations->getLayerCount();++index)
     {
-      QAction* a;
-      a = moveActions[index];
-      a->setText(annotations->getLayer(index).getName());
-      a->setDisabled(index==layer);
-      a->setVisible(true);
-      a =copyActions[index];
-      a->setText(annotations->getLayer(index).getName());
-      a->setDisabled(index==layer);
-      a->setVisible(true);
+      ui->layerBox->addItem(annotations->getLayer(index).getName());
+      if (index < max_layer_menu)
+      {
+        QAction* a;
+        a = moveActions[index];
+        a->setText(annotations->getLayer(index).getName());
+        a->setDisabled(index==layer);
+        a->setVisible(true);
+        a =copyActions[index];
+        a->setText(annotations->getLayer(index).getName());
+        a->setDisabled(index==layer);
+        a->setVisible(true);
+      }
     }
-  }
-  if (layer >= 0 && layer < annotations->getLayerCount())
-  {
-    ui->layerBox->setCurrentIndex(layer);
+    if (layer >= 0 && layer < annotations->getLayerCount())
+    {
+      ui->layerBox->setCurrentIndex(layer);
+    }
   }
   layerChanged();
 }
@@ -114,10 +117,13 @@ int AnnotationsFrame::getSelectedLayer() const
 
 void AnnotationsFrame::toggleActive(bool flag)
 {
-  int index = ui->layerBox->currentIndex();
-  AnnotationLayer& layer = annotations->getLayer(index);
-  layer.setActive(flag);
-  emit annotationsChanged();
+  if (annotations)
+  {
+    int index = ui->layerBox->currentIndex();
+    AnnotationLayer& layer = annotations->getLayer(index);
+    layer.setActive(flag);
+    emit annotationsChanged();
+  }
 }
 
 void AnnotationsFrame::addLayer()
@@ -170,32 +176,39 @@ void AnnotationsFrame::layerChanged()
   QSignalBlocker block(ui->annotationsTableWidget);
   emit annotationSelected(-1,-1);
   ui->annotationsTableWidget->clearContents();
-  currentLayer = ui->layerBox->currentIndex();
-  if (currentLayer >= 0)
+  if (annotations)
   {
-    const AnnotationLayer& layer = annotations->getLayer(currentLayer);
-    ui->activeBox->setChecked(layer.isActive());
-    ui->annotationsTableWidget->setRowCount(layer.size());
-    int row = 0;
-    for (const Annotation& a : layer.getAll())
+    currentLayer = ui->layerBox->currentIndex();
+    if (currentLayer >= 0)
     {
-      ui->annotationsTableWidget->setItem(row,0,new QTableWidgetItem(QString::number(a.getPosition().x)));
-      ui->annotationsTableWidget->setItem(row,1,new QTableWidgetItem(QString::number(a.getPosition().y)));
-      ui->annotationsTableWidget->setItem(row,2,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().x,1)):""));
-      ui->annotationsTableWidget->setItem(row,3,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().y,1)):""));
-      ui->annotationsTableWidget->setItem(row,4,new QTableWidgetItem(a.getText()));
-      ++row;
+      const AnnotationLayer& layer = annotations->getLayer(currentLayer);
+      ui->activeBox->setChecked(layer.isActive());
+      ui->annotationsTableWidget->setRowCount(layer.size());
+      int row = 0;
+      for (const Annotation& a : layer.getAll())
+      {
+        ui->annotationsTableWidget->setItem(row,0,new QTableWidgetItem(QString::number(a.getPosition().x)));
+        ui->annotationsTableWidget->setItem(row,1,new QTableWidgetItem(QString::number(a.getPosition().y)));
+        ui->annotationsTableWidget->setItem(row,2,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().x,1)):""));
+        ui->annotationsTableWidget->setItem(row,3,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().y,1)):""));
+        ui->annotationsTableWidget->setItem(row,4,new QTableWidgetItem(a.getText()));
+        ++row;
+      }
+      currentRow = -1;
+      emit annotationSelected(-1,-1);
     }
-    currentRow = -1;
-    emit annotationSelected(-1,-1);
+  }
+  else
+  {
+    ui->annotationsTableWidget->setRowCount(0);
   }
 }
 
-void AnnotationsFrame::layerRenamed(const QString& text)
-{
-  annotations->getLayer(currentLayer).setName(text);
-  ui->layerBox->setItemText(currentLayer,text);
-}
+// void AnnotationsFrame::layerRenamed(const QString& text)
+// {
+//   annotations->getLayer(currentLayer).setName(text);
+//   ui->layerBox->setItemText(currentLayer,text);
+// }
 
 void AnnotationsFrame::deleteSelected()
 {
