@@ -47,9 +47,6 @@
          <property name="alternatingRowColors">
           <bool>true</bool>
          </property>
-         <property name="supportedDragActions">
-          <set>Qt::DropAction::IgnoreAction</set>
-         </property>
         </widget>
        </item>
        <item>
