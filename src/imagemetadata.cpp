@@ -1,23 +1,23 @@
 /********************************************************************************
  *                                                                              *
- * viewer - metadata for the image                                              *
+ * AstroView - metadata for the image                                           *
  *                                                                              *
- * modified: 2026-11-14                                                         *
+ * modified: 2026-12-12                                                         *
  *                                                                              *
  ********************************************************************************
  * Copyright (C) Harald Braeuning                                               *
  ********************************************************************************
- * This file is part of FitsIP.                                                 *
- * FitsIP is free software: you can redistribute it and/or modify it            *
+ * This file is part of AstroView.                                              *
+ * AstroView is free software: you can redistribute it and/or modify it         *
  * under the terms of the GNU General Public License as published by the Free   *
  * Software Foundation, either version 3 of the License, or (at your option)    *
  * any later version.                                                           *
- * FitsIP is distributed in the hope that it will be useful, but                *
+ * AstroView is distributed in the hope that it will be useful, but             *
  * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
  * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for  *
  * more details.                                                                *
  * You should have received a copy of the GNU General Public License along with *
- * FitsIP. If not, see <https://www.gnu.org/licenses/>.                         *
+ * AstroView. If not, see <https://www.gnu.org/licenses/>.                      *
  ********************************************************************************/
 
 #include "imagemetadata.h"
@@ -30,9 +30,6 @@ const char* ImageMetadata::keyObserver = "OBSERVER";
 const char* ImageMetadata::keyExpTime = "EXPTIME";
 const char* ImageMetadata::keyDateObs = "DATE-OBS";
 const char* ImageMetadata::keyTimeObs = "TIME-OBS";
-// /* non standard keywords */
-// static const char* keyPreFFTWidth = "PREFFTW";
-// static const char* keyPreFFTHeight = "PREFFTH";
 
 ImageMetadata::ImageMetadata()
 {
@@ -65,10 +62,22 @@ QString ImageMetadata::getValue(const QString& key) const
   return entries.at(key).value;
 }
 
+void ImageMetadata::setValue(const QString& key, const QString& value)
+{
+  if (entries.find(key) == entries.end()) return;
+  entries.at(key).value = value;
+}
+
 QString ImageMetadata::getComment(const QString& key) const
 {
   if (entries.find(key) == entries.end()) return "";
   return entries.at(key).comment;
+}
+
+void ImageMetadata::setComment(const QString& key, const QString& value)
+{
+  if (entries.find(key) == entries.end()) return;
+  entries.at(key).comment = value;
 }
 
 void ImageMetadata::setHistory(const QStringList& h)

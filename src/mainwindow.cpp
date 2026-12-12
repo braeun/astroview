@@ -198,7 +198,7 @@ void MainWindow::setupDisplayControlDock()
 
 void MainWindow::setupMetadataTableDock()
 {
-  QDockWidget *metadataTableDockWidget = new QDockWidget(tr("Metadata"), this);
+  QDockWidget *metadataTableDockWidget = new QDockWidget(tr("Image Info"), this);
   metadataTableDockWidget->setObjectName("metadata");
   metadataTableDockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
   metadataTableWidget = new MetadataTableWidget();
@@ -253,7 +253,7 @@ void MainWindow::closeProject()
   {
     displayFrame->displayProject(nullptr);
     annotationsFrame->setAnnotations(nullptr);
-    metadataTableWidget->setData(ImageMetadata());
+    metadataTableWidget->setData(nullptr);
     project.reset();
   }
 }
@@ -271,7 +271,7 @@ void MainWindow::create()
     {
       displayFrame->displayProject(project.get());
       annotationsFrame->setAnnotations(&project->getAnnotations());
-      metadataTableWidget->setData(project->getImageMetadata());
+      metadataTableWidget->setData(&project->getImageMetadata());
     }
     else
     {
@@ -331,7 +331,7 @@ void MainWindow::open(const QString& fn)
   updateRecentFilesMenu();
   displayFrame->displayProject(project.get());
   annotationsFrame->setAnnotations(&project->getAnnotations());
-  metadataTableWidget->setData(project->getImageMetadata());
+  metadataTableWidget->setData(&project->getImageMetadata());
 }
 
 void MainWindow::save()
@@ -420,7 +420,7 @@ void MainWindow::resetImage()
     QSettings().setValue(settings::io_image_path,info.absolutePath());
     io::reset_image(project.get(),fn);
     imageWidget->update();
-    metadataTableWidget->setData(project->getImageMetadata());
+    metadataTableWidget->setData(&project->getImageMetadata());
   }
 }
 

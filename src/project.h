@@ -34,6 +34,8 @@ public:
 
   QImage getImage() const;
 
+  ImageMetadata& getImageMetadata();
+
   const ImageMetadata& getImageMetadata() const;
 
   Annotations& getAnnotations();

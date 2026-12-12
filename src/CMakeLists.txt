@@ -1,6 +1,5 @@
 
 add_executable(astroview
-  annotatedimage.cpp annotatedimage.h
   annotation.h annotation.cpp
   coordinates.h coordinates.cpp
   imagemetadata.cpp imagemetadata.h
@@ -14,10 +13,13 @@ add_executable(astroview
   analyze/bodycoordinates.h analyze/bodycoordinates.cpp
   dialogs/aboutdialog.cpp dialogs/aboutdialog.h dialogs/aboutdialog.ui
   dialogs/annotationdialog.h dialogs/annotationdialog.cpp dialogs/annotationdialog.ui
+  dialogs/annotationeditordialog.h dialogs/annotationeditordialog.cpp dialogs/annotationeditordialog.ui
   dialogs/configurationdialog.h dialogs/configurationdialog.cpp dialogs/configurationdialog.ui
+  dialogs/fitbodycoordinatesdialog.h dialogs/fitbodycoordinatesdialog.cpp dialogs/fitbodycoordinatesdialog.ui
   dialogs/layerconfigurationdialog.h dialogs/layerconfigurationdialog.cpp dialogs/layerconfigurationdialog.ui
   dialogs/newprojectdialog.h dialogs/newprojectdialog.cpp dialogs/newprojectdialog.ui
   dialogs/projectinfodialog.h dialogs/projectinfodialog.cpp dialogs/projectinfodialog.ui
+  dialogs/selectlayerdialog.h dialogs/selectlayerdialog.cpp dialogs/selectlayerdialog.ui
   dialogs/textinfodialog.h dialogs/textinfodialog.cpp dialogs/textinfodialog.ui
   io/annotationiohandler.h io/annotationiohandler.cpp
   io/annotationjsonio.h io/annotationjsonio.cpp
@@ -35,8 +37,7 @@ add_executable(astroview
   widgets/logframe.cpp widgets/logframe.h widgets/logframe.ui
   widgets/metadatatablewidget.cpp widgets/metadatatablewidget.h widgets/metadatatablewidget.ui
   widgets/qtcolorbutton.cpp widgets/qtcolorbutton.h
-  dialogs/selectlayerdialog.h dialogs/selectlayerdialog.cpp dialogs/selectlayerdialog.ui
-  dialogs/fitbodycoordinatesdialog.h dialogs/fitbodycoordinatesdialog.cpp dialogs/fitbodycoordinatesdialog.ui
+  imagemetadatatablemodel.h imagemetadatatablemodel.cpp
 )
 
 target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})
@@ -46,12 +47,18 @@ target_link_libraries(astroview
   PRIVATE spdlog::spdlog
   PRIVATE pthread
   PRIVATE z
-  PRIVATE PkgConfig::QWT
   PRIVATE Qt::Sql
   PRIVATE Qt::Xml
   PRIVATE Qt::Widgets
   PRIVATE Qt::Concurrent
 )
+
+if (QT6QSCINTILLA_FOUND)
+  target_compile_definitions(astroview PRIVATE -DHAVE_QSCINTILLA)
+  target_link_libraries(astroview
+    PRIVATE QScintilla::QScintilla
+  )
+endif()
 
 if (astrodb-guiqt_FOUND)
   target_link_libraries(astroview

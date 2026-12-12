@@ -2,6 +2,7 @@
 #define METADATATABLEWIDGET_H
 
 #include <QWidget>
+#include <vector>
 
 
 namespace Ui {
@@ -18,12 +19,14 @@ public:
   explicit MetadataTableWidget(QWidget *parent = nullptr);
   ~MetadataTableWidget();
 
-  void clear();
-
-  void setData(const ImageMetadata& data);
+  void setData(ImageMetadata* data);
 
 private:
+
   Ui::MetadataTableWidget *ui;
+  ImageMetadata* data;
+
+  static std::vector<const char*> standardKeys;
 };
 
 #endif // METADATATABLEWIDGET_H

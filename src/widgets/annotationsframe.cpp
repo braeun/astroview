@@ -2,6 +2,7 @@
 #include "ui_annotationsframe.h"
 #include "../annotation.h"
 #include "../coordinates.h"
+#include "../dialogs/annotationeditordialog.h"
 #include "../dialogs/layerconfigurationdialog.h"
 #include "../dialogs/selectlayerdialog.h"
 #include <QCheckBox>
@@ -20,6 +21,7 @@ AnnotationsFrame::AnnotationsFrame(QWidget *parent):QFrame(parent),
   ui->annotationsTableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 
   contextMenu = new QMenu(this);
+  contextMenu->addAction("Edit Selected...",this,&AnnotationsFrame::editSelected);
   contextMenu->addAction("Delete Selected...",this,&AnnotationsFrame::deleteSelected);
   QMenu* moveMenu = new QMenu("Move To");
   for (int i=0;i<max_layer_menu;++i)
@@ -235,6 +237,24 @@ void AnnotationsFrame::deleteSelected()
   }
 }
 
+void AnnotationsFrame::editSelected()
+{
+  if (currentLayer >= 0)
+  {
+    int index = ui->annotationsTableWidget->currentRow();
+    if (index >= 0)
+    {
+      Annotation& a = annotations->getLayer(currentLayer).at(index);
+      AnnotationEditorDialog* d = new AnnotationEditorDialog(&a,this);
+      if (d->exec())
+      {
+        emit annotationsChanged();
+        update();
+      }
+    }
+  }
+}
+
 void AnnotationsFrame::moveSelectedTo(int index)
 {
   if (currentLayer >= 0)
@@ -379,3 +399,4 @@ void AnnotationsFrame::cellClicked(int row, int /*col*/)
     emit annotationSelected(currentLayer,row);
   }
 }
+

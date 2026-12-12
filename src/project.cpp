@@ -47,6 +47,11 @@ QImage Project::getImage() const
   return image;
 }
 
+ImageMetadata&  Project::getImageMetadata()
+{
+  return metadata;
+}
+
 const ImageMetadata&  Project::getImageMetadata() const
 {
   return metadata;

@@ -37,6 +37,7 @@ private:
   void layerChanged();
   // void layerRenamed(const QString& text);
   void deleteSelected();
+  void editSelected();
   void moveSelectedTo(int index);
   void copySelectedTo(int index);
   void cellChanged(int row, int col);

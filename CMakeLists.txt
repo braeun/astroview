@@ -40,6 +40,7 @@ include(FetchContent)
 
 # Specify search path for CMake modules to be loaded by include() and find_package()
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+#set (CMAKE_MODULE_PATH "/usr/local/lib/cmake;/usr/local/lib64/cmake;${CMAKE_MODULE_PATH};${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 # load the package to obtain information from pkgconfig
 # ensure that packages etc. in /usr/local are found
@@ -52,7 +53,7 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-pkg_check_modules(QWT REQUIRED IMPORTED_TARGET Qt6Qwt6)
+find_package(Qt6QScintilla)
 
 find_package(astrodb)
 if (astrodb_FOUND)
