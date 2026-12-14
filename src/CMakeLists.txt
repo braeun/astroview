@@ -3,6 +3,7 @@ add_executable(astroview
   annotation.h annotation.cpp
   coordinates.h coordinates.cpp
   imagemetadata.cpp imagemetadata.h
+  imagemetadatatablemodel.h imagemetadatatablemodel.cpp
   main.cpp
   mainwindow.cpp mainwindow.h mainwindow.ui
   palettefactory.h palettefactory.cpp
@@ -33,11 +34,15 @@ add_executable(astroview
   widgets/annotationsframe.h widgets/annotationsframe.cpp widgets/annotationsframe.ui
   widgets/displaycontrolframe.h widgets/displaycontrolframe.cpp widgets/displaycontrolframe.ui
   widgets/displayframe.cpp widgets/displayframe.h widgets/displayframe.ui
+  widgets/imageinfoframe.h widgets/imageinfoframe.cpp widgets/imageinfoframe.ui
   widgets/imagewidget.cpp widgets/imagewidget.h
   widgets/logframe.cpp widgets/logframe.h widgets/logframe.ui
-  widgets/metadatatablewidget.cpp widgets/metadatatablewidget.h widgets/metadatatablewidget.ui
   widgets/qtcolorbutton.cpp widgets/qtcolorbutton.h
-  imagemetadatatablemodel.h imagemetadatatablemodel.cpp
+  bib/bibliography.h bib/bibliography.cpp
+  bib/bibentry.h bib/bibentry.cpp
+  dialogs/bibliographydialog.h dialogs/bibliographydialog.cpp dialogs/bibliographydialog.ui
+  bib/bibliographytablemodel.h bib/bibliographytablemodel.cpp
+  bib/bibio.h bib/bibio.cpp
 )
 
 target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})

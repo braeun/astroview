@@ -104,6 +104,7 @@
      <string>Tools</string>
     </property>
     <addaction name="actionDatabase"/>
+    <addaction name="actionBibliography"/>
     <addaction name="separator"/>
     <addaction name="actionScreenshot"/>
    </widget>
@@ -262,6 +263,14 @@
    </property>
    <property name="text">
     <string>Reset Image...</string>
+   </property>
+  </action>
+  <action name="actionBibliography">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::AddressBookNew"/>
+   </property>
+   <property name="text">
+    <string>Bibliography...</string>
    </property>
   </action>
  </widget>

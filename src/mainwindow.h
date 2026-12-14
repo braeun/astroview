@@ -2,19 +2,20 @@
 #define MAINWINDOW_H
 
 #include "project.h"
-#include "annotatedimage.h"
+#include <bib/bibliography.h>
 #include <QList>
 #include <QMainWindow>
 #include <memory>
 
 class AnnotationFrame;
 class AnnotationsFrame;
+class BibliographyDialog;
 class DatabaseDialog;
 class DisplayControlFrame;
 class DisplayFrame;
 class ImageWidget;
 class LogFrame;
-class MetadataTableWidget;
+class ImageInfoFrame;
 class QAction;
 class QMenu;
 class QTextEdit;
@@ -43,7 +44,7 @@ private:
   void setupAnnotationsDock();
   void setupAnnotationDock();
   void setupDisplayControlDock();
-  void setupMetadataTableDock();
+  void setupImageInfoDock();
   void setupLoggingDock();
   void updateRecentFilesMenu();
   void enableMenus();
@@ -60,6 +61,7 @@ private:
   void fitBodyCoordinates();
   void showBodyCoordinatesFit();
   void openDatabaseDialog();
+  void openBibliographyDialog();
   void screenshot();
   void showProjectInfo();
   void showDatabaseInfo();
@@ -76,12 +78,14 @@ private:
   AnnotationFrame* annotationFrame;
   DisplayControlFrame* displayControlWidget;
   DatabaseDialog* databaseDialog;
-  MetadataTableWidget* metadataTableWidget;
+  ImageInfoFrame* imageInfoFrame;
   LogFrame* logFrame;
   QMenu* imageContextMenu;
   std::unique_ptr<Project> project;
   QPoint lastImagePos;
   QStringList recentProjects;
   QList<QAction*> recentProjectsActions;
+  Bibliography bibliography;
+  BibliographyDialog* bibliographyDialog;
 };
 #endif // MAINWINDOW_H

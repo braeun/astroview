@@ -72,6 +72,7 @@ public:
   static const char* keyExpTime;
   static const char* keyDateObs;
   static const char* keyTimeObs;
+  static const char* keyFreeNotes;
 
 private:
   std::map<QString,Entry> entries;

@@ -22,6 +22,7 @@ public:
   void setData(ImageMetadata* data);
 
 private:
+  void notesChanged();
 
   Ui::MetadataTableWidget *ui;
   ImageMetadata* data;

@@ -3,6 +3,10 @@
 
 namespace settings {
 
+const char* bib_global = "bibliography/global";
+bool bib_global_value = false;
+const char* bib_global_file = "bibliography/globalfile";
+
 const char* display_text_offset_x = "display/text/offsetx";
 const int display_text_offset_value_x = 5;
 const char* display_text_offset_y = "display/text/offsety";

@@ -17,6 +17,7 @@ MetadataTableWidget::MetadataTableWidget(QWidget *parent):QWidget(parent),
   ui(new Ui::MetadataTableWidget)
 {
   ui->setupUi(this);
+  connect(ui->notesField,&QPlainTextEdit::textChanged,this,&MetadataTableWidget::notesChanged);
 }
 
 MetadataTableWidget::~MetadataTableWidget()
@@ -31,5 +32,17 @@ void MetadataTableWidget::setData(ImageMetadata* data)
   auto oldmodel = ui->tableView->model();
   ui->tableView->setModel(model);
   delete oldmodel;
+  ui->notesField->setPlainText(data->getValue(ImageMetadata::keyFreeNotes));
+}
+
+
+
+
+void MetadataTableWidget::notesChanged()
+{
+  if (data)
+  {
+    data->setValue(ImageMetadata::keyFreeNotes,ui->notesField->toPlainText());
+  }
 }
 

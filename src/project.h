@@ -4,6 +4,7 @@
 #include "annotation.h"
 #include "imagemetadata.h"
 #include "analyze/bodycoordinates.h"
+#include "bib/bibliography.h"
 #include <QImage>
 #include <QString>
 #include <memory>
@@ -42,6 +43,10 @@ public:
 
   const Annotations& getAnnotations() const;
 
+  Bibliography& getBibliography();
+
+  const Bibliography& getBibliography() const;
+
   void setBodyCoordinates(std::unique_ptr<BodyCoordinates> c);
 
   const BodyCoordinates* getBodyCoordinates() const;
@@ -60,6 +65,7 @@ private:
   ImageMetadata metadata;
   Annotations annotations;
   std::unique_ptr<BodyCoordinates> bodyCoordinates;
+  Bibliography bib;
 };
 
 #endif // PROJECT_H

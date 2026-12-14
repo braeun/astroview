@@ -1,0 +1,32 @@
+#ifndef BIBLIOGRAPHY_H
+#define BIBLIOGRAPHY_H
+
+#include "bibentry.h"
+#include <vector>
+#include <map>
+
+class Bibliography
+{
+public:
+  Bibliography();
+
+  void clear();
+
+  size_t getEntryCount() const;
+
+  const std::map<QString,BibEntry>& getEntries() const;
+
+  void addEntry(const BibEntry& e);
+
+  const BibEntry& getEntry(const QString& key) const;
+
+  void deleteEntry(const QString& key);
+
+  const std::vector<QString>& getKeys() const;
+
+private:
+  std::vector<QString> keys;
+  std::map<QString, BibEntry> entries;
+};
+
+#endif // BIBLIOGRAPHY_H

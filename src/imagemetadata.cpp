@@ -30,6 +30,7 @@ const char* ImageMetadata::keyObserver = "OBSERVER";
 const char* ImageMetadata::keyExpTime = "EXPTIME";
 const char* ImageMetadata::keyDateObs = "DATE-OBS";
 const char* ImageMetadata::keyTimeObs = "TIME-OBS";
+const char* ImageMetadata::keyFreeNotes = "NOTES";
 
 ImageMetadata::ImageMetadata()
 {

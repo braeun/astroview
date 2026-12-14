@@ -6,6 +6,7 @@
 #include "analyze/bodycoordinates.h"
 #include "dialogs/aboutdialog.h"
 #include "dialogs/annotationdialog.h"
+#include "dialogs/bibliographydialog.h"
 #include "dialogs/configurationdialog.h"
 #include "dialogs/fitbodycoordinatesdialog.h"
 #include "dialogs/newprojectdialog.h"
@@ -21,7 +22,7 @@
 #include "widgets/displayframe.h"
 #include "widgets/imagewidget.h"
 #include "widgets/logframe.h"
-#include "widgets/metadatatablewidget.h"
+#include "widgets/imageinfoframe.h"
 #ifdef HAVE_ASTRODB
 #include <astrodb/bodyfeaturetable.h>
 #include <astrodb/database.h>
@@ -37,7 +38,6 @@
 #include <QMessageBox>
 #include <QSettings>
 #include <QTextStream>
-#include <iostream>
 
 extern const char* appLogger;
 
@@ -45,7 +45,8 @@ extern void configureLoggers();
 
 MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   ui(new Ui::MainWindow),
-  databaseDialog(nullptr)
+  databaseDialog(nullptr),
+  bibliographyDialog(nullptr)
 {
   ui->setupUi(this);
 #ifndef HAVE_ASTRODB
@@ -70,7 +71,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   setupDisplayControlDock();
   setupAnnotationsDock();
   setupAnnotationDock();
-  setupMetadataTableDock();
+  setupImageInfoDock();
   setupLoggingDock();
 
   imageContextMenu = new QMenu(this);
@@ -96,6 +97,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(ui->actionBody_Coordinates,&QAction::triggered,this,&MainWindow::fitBodyCoordinates);
   connect(ui->actionShow_Body_Coordinates_Fit,&QAction::triggered,this,&MainWindow::showBodyCoordinatesFit);
   connect(ui->actionDatabase,&QAction::triggered,this,&MainWindow::openDatabaseDialog);
+  connect(ui->actionBibliography,&QAction::triggered,this,&MainWindow::openBibliographyDialog);
   connect(ui->actionScreenshot,&QAction::triggered,this,&MainWindow::screenshot);
   connect(ui->actionProject_Info,&QAction::triggered,this,&MainWindow::showProjectInfo);
   connect(ui->actionDatabase_Info,&QAction::triggered,this,&MainWindow::showDatabaseInfo);
@@ -196,16 +198,16 @@ void MainWindow::setupDisplayControlDock()
   displayDockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F1));
 }
 
-void MainWindow::setupMetadataTableDock()
+void MainWindow::setupImageInfoDock()
 {
-  QDockWidget *metadataTableDockWidget = new QDockWidget(tr("Image Info"), this);
-  metadataTableDockWidget->setObjectName("metadata");
-  metadataTableDockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
-  metadataTableWidget = new MetadataTableWidget();
-  addDockWidget(Qt::LeftDockWidgetArea,metadataTableDockWidget);
-  metadataTableDockWidget->setWidget(metadataTableWidget);
-  ui->menuWindow->addAction(metadataTableDockWidget->toggleViewAction());
-  metadataTableDockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F4));
+  QDockWidget *imageInfoDockWidget = new QDockWidget(tr("Image Info"), this);
+  imageInfoDockWidget->setObjectName("metadata");
+  imageInfoDockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
+  imageInfoFrame = new ImageInfoFrame();
+  addDockWidget(Qt::LeftDockWidgetArea,imageInfoDockWidget);
+  imageInfoDockWidget->setWidget(imageInfoFrame);
+  ui->menuWindow->addAction(imageInfoDockWidget->toggleViewAction());
+  imageInfoDockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F4));
 }
 
 void MainWindow::setupLoggingDock()
@@ -251,9 +253,10 @@ void MainWindow::closeProject()
 {
   if (project)
   {
+    if (bibliographyDialog) bibliographyDialog->setBibliography(nullptr);
     displayFrame->displayProject(nullptr);
     annotationsFrame->setAnnotations(nullptr);
-    metadataTableWidget->setData(nullptr);
+    imageInfoFrame->setData(nullptr);
     project.reset();
   }
 }
@@ -271,7 +274,8 @@ void MainWindow::create()
     {
       displayFrame->displayProject(project.get());
       annotationsFrame->setAnnotations(&project->getAnnotations());
-      metadataTableWidget->setData(&project->getImageMetadata());
+      imageInfoFrame->setData(&project->getImageMetadata());
+      if (bibliographyDialog) bibliographyDialog->setBibliography(&project->getBibliography());
     }
     else
     {
@@ -331,7 +335,8 @@ void MainWindow::open(const QString& fn)
   updateRecentFilesMenu();
   displayFrame->displayProject(project.get());
   annotationsFrame->setAnnotations(&project->getAnnotations());
-  metadataTableWidget->setData(&project->getImageMetadata());
+  imageInfoFrame->setData(&project->getImageMetadata());
+  if (bibliographyDialog) bibliographyDialog->setBibliography(&project->getBibliography());
 }
 
 void MainWindow::save()
@@ -420,7 +425,7 @@ void MainWindow::resetImage()
     QSettings().setValue(settings::io_image_path,info.absolutePath());
     io::reset_image(project.get(),fn);
     imageWidget->update();
-    metadataTableWidget->setData(&project->getImageMetadata());
+    imageInfoFrame->setData(&project->getImageMetadata());
   }
 }
 
@@ -505,6 +510,20 @@ void MainWindow::openDatabaseDialog()
   databaseDialog->refresh();
   databaseDialog->exec();
 #endif
+}
+
+void MainWindow::openBibliographyDialog()
+{
+  if (!bibliographyDialog)
+  {
+    bibliographyDialog = new BibliographyDialog(this);
+    if (project)
+    {
+      bibliographyDialog->setBibliography(&project->getBibliography());
+    }
+  }
+//  bibliographyDialog->refresh();
+  bibliographyDialog->show();
 }
 
 void MainWindow::screenshot()

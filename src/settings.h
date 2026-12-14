@@ -3,6 +3,10 @@
 
 namespace settings {
 
+extern const char* bib_global;
+extern bool bib_global_value;
+extern const char* bib_global_file;
+
 extern const char* display_text_offset_x;
 extern const int display_text_offset_value_x;
 extern const char* display_text_offset_y;

@@ -2,6 +2,7 @@
 #include "imageiofactory.h"
 #include "json.hpp"
 #include "../project.h"
+#include "../bib/bibliography.h"
 #include <spdlog/spdlog.h>
 #include <QDir>
 #include <QFileInfo>
@@ -131,6 +132,29 @@ nlohmann::json write(const ImageMetadata& data)
   return json;
 }
 
+nlohmann::json write(const Bibliography& bib)
+{
+  nlohmann::json json;
+  nlohmann::json je;
+  for (const auto& [key,entry] : bib.getEntries())
+  {
+    nlohmann::json jd;
+    jd["key"] = entry.getKey().toStdString();
+    jd["type"] = static_cast<int>(entry.getType());
+    jd["author"] = entry.getAuthor().toStdString();
+    jd["title"] = entry.getTitle().toStdString();
+    jd["journal"] = entry.getJournal().toStdString();
+    jd["volume"] = entry.getVolume().toStdString();
+    jd["pages"] = entry.getPages().toStdString();
+    jd["publisher"] = entry.getPublisher().toStdString();
+    jd["year"] = entry.getYear().toStdString();
+    jd["isbn"] = entry.getIsbn().toStdString();
+    je.push_back(jd);
+  }
+  json["entries"] = je;
+  return json;
+}
+
 nlohmann::json write(const BodyCoordinates* bc)
 {
   nlohmann::json json;
@@ -163,6 +187,7 @@ bool write(const QString& filename, const Project* project)
   json["name"] = project->getName().toStdString();
   json["type"] = project->getType();
   json["annotations"] = write(project->getAnnotations());
+  json["bibliography"] = write(project->getBibliography());
   if (project->getBodyCoordinates())
   {
     json["bodycoordinates"] = write(project->getBodyCoordinates());
@@ -216,8 +241,23 @@ bool write(const QString& filename, const Project* project)
     }
   }
   return false;
-
 }
+
+bool writeBibliography(const QString& filename, const Bibliography* bib)
+{
+  nlohmann::json json;
+  json["bibliography"] = write(*bib);
+  std::ofstream s(filename.toStdString());
+  if (!s.fail())
+  {
+    s << std::setw(2) << json;
+    s.close();
+    return true;
+  }
+  return false;
+}
+
+
 
 
 
@@ -299,6 +339,29 @@ ImageMetadata readImageMetadata(const nlohmann::json& json)
   return data;
 }
 
+void read(nlohmann::json json, Bibliography& bib)
+{
+  bib.clear();
+  if (json.contains("entries"))
+  {
+    for (const auto& tmp : json.at("entries"))
+    {
+      BibEntry e;
+      e.setKey(QString::fromStdString(tmp.value("key","")));
+      e.setType(static_cast<BibEntry::Type>(tmp.value("type",BibEntry::Book)));
+      e.setAuthor(QString::fromStdString(tmp.value("author","")));
+      e.setTitle(QString::fromStdString(tmp.value("title","")));
+      e.setJournal(QString::fromStdString(tmp.value("journal","")));
+      e.setVolume(QString::fromStdString(tmp.value("volume","")));
+      e.setPages(QString::fromStdString(tmp.value("pages","")));
+      e.setPublisher(QString::fromStdString(tmp.value("publisher","")));
+      e.setYear(QString::fromStdString(tmp.value("year","")));
+      e.setIsbn(QString::fromStdString(tmp.value("ibsn","")));
+      bib.addEntry(e);
+    }
+  }
+}
+
 std::unique_ptr<BodyCoordinates> readBodyCoordinates(const nlohmann::json& json)
 {
   double r = json.value("r",0.0);
@@ -354,6 +417,10 @@ std::unique_ptr<Project> read(const QString& filename)
     {
       read(json.at("annotations"),project->getAnnotations());
     }
+    if (json.contains("bibliography"))
+    {
+      read(json.at("bibliography"),project->getBibliography());
+    }
     if (json.contains("bodycoordinates"))
     {
       auto bc = readBodyCoordinates(json.at("bodycoordinates"));
@@ -401,6 +468,29 @@ std::unique_ptr<Project> read(const QString& filename)
     spdlog::get(appLogger)->warn("Failed to open project: "+std::string(ex.what()));
   }
   return std::unique_ptr<Project>();
+}
+
+std::unique_ptr<Bibliography> readBibliography(const QString& filename)
+{
+  if (!std::filesystem::exists(filename.toStdString()))
+  {
+    spdlog::get(appLogger)->warn("Bibliography not found: "+filename.toStdString());
+    return std::unique_ptr<Bibliography>();
+  }
+  std::ifstream is(filename.toStdString());
+  nlohmann::json json = nlohmann::json::parse(is);
+  is.close();
+  try
+  {
+    auto bib = std::make_unique<Bibliography>();
+    read(json.at("bibliography"),*bib);
+    return bib;
+  }
+  catch (const std::exception& ex)
+  {
+    spdlog::get(appLogger)->warn("Failed to open bibliography: "+std::string(ex.what()));
+  }
+  return std::unique_ptr<Bibliography>();
 }
 
 

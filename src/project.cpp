@@ -67,6 +67,17 @@ const Annotations& Project::getAnnotations() const
   return annotations;
 }
 
+Bibliography& Project::getBibliography()
+{
+  return bib;
+}
+
+const Bibliography& Project::getBibliography() const
+{
+  return bib;
+}
+
+
 void Project::setBodyCoordinates(std::unique_ptr<BodyCoordinates> c)
 {
   bodyCoordinates = std::move(c);

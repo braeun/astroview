@@ -46,13 +46,13 @@
        <bool>true</bool>
       </property>
       <attribute name="title">
-       <string>Database</string>
+       <string>Data</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_3">
        <item>
         <widget class="QGroupBox" name="groupBox">
          <property name="title">
-          <string>Connection</string>
+          <string>Database</string>
          </property>
          <layout class="QVBoxLayout" name="connectionLayout">
           <property name="leftMargin">
@@ -67,6 +67,48 @@
           <property name="bottomMargin">
            <number>2</number>
           </property>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupBox_2">
+         <property name="title">
+          <string>Bibliography</string>
+         </property>
+         <layout class="QGridLayout" name="gridLayout">
+          <item row="1" column="1">
+           <widget class="QLineEdit" name="globalBibField"/>
+          </item>
+          <item row="0" column="0">
+           <widget class="QRadioButton" name="internalBibButton">
+            <property name="text">
+             <string>Project Internal</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+            <attribute name="buttonGroup">
+             <string notr="true">buttonGroup</string>
+            </attribute>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QRadioButton" name="globalBibButton">
+            <property name="text">
+             <string>Global:</string>
+            </property>
+            <attribute name="buttonGroup">
+             <string notr="true">buttonGroup</string>
+            </attribute>
+           </widget>
+          </item>
+          <item row="1" column="2">
+           <widget class="QPushButton" name="globalBibBrowseButton">
+            <property name="text">
+             <string>Browse</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
@@ -557,4 +599,7 @@
    </hints>
   </connection>
  </connections>
+ <buttongroups>
+  <buttongroup name="buttonGroup"/>
+ </buttongroups>
 </ui>
