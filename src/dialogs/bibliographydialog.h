@@ -31,7 +31,6 @@ private:
   Ui::BibliographyDialog *ui;
   BibliographyTableModel* model;
   QMenu* contextMenu;
-  Bibliography* bib;
 };
 
 #endif // BIBLIOGRAPHYDIALOG_H

@@ -5,6 +5,11 @@ BibliographyTableModel::BibliographyTableModel(Bibliography* bib, QObject *paren
   bib(bib)
 {}
 
+Bibliography* BibliographyTableModel::getBibliography()
+{
+  return bib;
+}
+
 static const char* headers[]{
   "Key", "Author", "Title"
 };

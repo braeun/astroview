@@ -1,7 +1,13 @@
 #include "bibliography.h"
 
-Bibliography::Bibliography()
+Bibliography::Bibliography(bool global):
+  global(global)
 {
+}
+
+bool Bibliography::isGlobal() const
+{
+  return global;
 }
 
 void Bibliography::clear()

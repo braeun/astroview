@@ -13,6 +13,8 @@ class BibliographyTableModel : public QAbstractTableModel
 public:
   explicit BibliographyTableModel(Bibliography* bib, QObject *parent = nullptr);
 
+  Bibliography* getBibliography();
+
   QVariant headerData(int section,Qt::Orientation orientation,int role = Qt::DisplayRole) const override;
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;

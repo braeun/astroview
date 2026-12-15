@@ -15,7 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QLabel" name="label">
+    <widget class="QLabel" name="titleLabel">
      <property name="font">
       <font>
        <bold>true</bold>
@@ -264,6 +264,8 @@
  <tabstops>
   <tabstop>tableView</tabstop>
   <tabstop>keyField</tabstop>
+  <tabstop>typeBox</tabstop>
+  <tabstop>authorField</tabstop>
   <tabstop>titleField</tabstop>
   <tabstop>journalField</tabstop>
   <tabstop>volumeField</tabstop>

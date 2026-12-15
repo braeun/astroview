@@ -8,7 +8,9 @@
 class Bibliography
 {
 public:
-  Bibliography();
+  Bibliography(bool global=false);
+
+  bool isGlobal() const;
 
   void clear();
 
@@ -25,6 +27,7 @@ public:
   const std::vector<QString>& getKeys() const;
 
 private:
+  bool global;
   std::vector<QString> keys;
   std::map<QString, BibEntry> entries;
 };

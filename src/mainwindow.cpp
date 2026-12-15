@@ -445,6 +445,18 @@ void MainWindow::preferences()
     QString passwd = settings.value(astrodb::settings::database_passwd,astrodb::settings::database_passwd_value).toString();
     astrodb::Database::connect(driver.toStdString(),path.toStdString(),user.toStdString(),passwd.toStdString());
 #endif
+    if (bibliographyDialog)
+    {
+      if (QSettings().value(settings::bib_global,settings::bib_global_value).toBool() || !project)
+      {
+        bibliography = io::readBibliography(QSettings().value(settings::bib_global_file,"").toString());
+        bibliographyDialog->setBibliography(bibliography.get());
+      }
+      else
+      {
+        bibliographyDialog->setBibliography(&project->getBibliography());
+      }
+    }
   }
   delete dlg;
 }
@@ -517,7 +529,12 @@ void MainWindow::openBibliographyDialog()
   if (!bibliographyDialog)
   {
     bibliographyDialog = new BibliographyDialog(this);
-    if (project)
+    if (QSettings().value(settings::bib_global,settings::bib_global_value).toBool() || !project)
+    {
+      bibliography = io::readBibliography(QSettings().value(settings::bib_global_file,"").toString());
+      bibliographyDialog->setBibliography(bibliography.get());
+    }
+    else
     {
       bibliographyDialog->setBibliography(&project->getBibliography());
     }

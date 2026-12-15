@@ -4,6 +4,10 @@
 #include "../project.h"
 #include "../bib/bibliography.h"
 #include <spdlog/spdlog.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <pwd.h>
+#include <filesystem>
 #include <QDir>
 #include <QFileInfo>
 #include <QSettings>
@@ -13,6 +17,27 @@
 extern const char* appLogger;
 
 namespace io {
+
+std::string getHomePath()
+{
+  struct passwd *pw = getpwuid(getuid());
+  return pw->pw_dir;
+}
+
+std::string getUserDataPath()
+{
+  std::filesystem::path p(getHomePath());
+  p /= ".local";
+  p /= "share";
+  p /= "astrodb";
+  if (!std::filesystem::exists(p))
+  {
+    std::filesystem::create_directories(p);
+  }
+  return p.string();
+}
+
+
 
 std::unique_ptr<Project> create(const QString& name, Project::Type type, const QString& imageFilename)
 {
@@ -243,19 +268,6 @@ bool write(const QString& filename, const Project* project)
   return false;
 }
 
-bool writeBibliography(const QString& filename, const Bibliography* bib)
-{
-  nlohmann::json json;
-  json["bibliography"] = write(*bib);
-  std::ofstream s(filename.toStdString());
-  if (!s.fail())
-  {
-    s << std::setw(2) << json;
-    s.close();
-    return true;
-  }
-  return false;
-}
 
 
 
@@ -470,27 +482,64 @@ std::unique_ptr<Project> read(const QString& filename)
   return std::unique_ptr<Project>();
 }
 
+
+
+
+bool writeBibliography(const QString& filename, const Bibliography* bib)
+{
+  nlohmann::json json;
+  json["bibliography"] = write(*bib);
+  std::string fn = filename.toStdString();
+  if (fn.empty())
+  {
+    fn = getUserDataPath() + "/bibliography.json";
+  }
+  if (std::filesystem::exists(fn))
+  {
+    std::error_code ec;
+    std::string fnbackup = fn + '~';
+    if (!std::filesystem::copy_file(fn,fnbackup,std::filesystem::copy_options::overwrite_existing,ec))
+    {
+      spdlog::get(appLogger)->warn("Failed to create backup: {}",ec.message());
+    }
+  }
+  std::ofstream s(fn);
+  if (!s.fail())
+  {
+    s << std::setw(2) << json;
+    s.close();
+    spdlog::get(appLogger)->info("Wrote global bibliography: {}",fn);
+    return true;
+  }
+  spdlog::get(appLogger)->warn("Failed to write global bibliography: {}",fn);
+  return false;
+}
+
 std::unique_ptr<Bibliography> readBibliography(const QString& filename)
 {
-  if (!std::filesystem::exists(filename.toStdString()))
+  auto bib = std::make_unique<Bibliography>(true);
+  std::string fn = filename.toStdString();
+  if (fn.empty())
   {
-    spdlog::get(appLogger)->warn("Bibliography not found: "+filename.toStdString());
-    return std::unique_ptr<Bibliography>();
+    fn = getUserDataPath() + "/bibliography.json";
   }
-  std::ifstream is(filename.toStdString());
+  if (!std::filesystem::exists(fn))
+  {
+    spdlog::get(appLogger)->warn("Bibliography not found: "+fn);
+    return bib;
+  }
+  std::ifstream is(fn);
   nlohmann::json json = nlohmann::json::parse(is);
   is.close();
   try
   {
-    auto bib = std::make_unique<Bibliography>();
     read(json.at("bibliography"),*bib);
-    return bib;
   }
   catch (const std::exception& ex)
   {
-    spdlog::get(appLogger)->warn("Failed to open bibliography: "+std::string(ex.what()));
+    spdlog::get(appLogger)->warn("Failed to read global bibliography: "+std::string(ex.what()));
   }
-  return std::unique_ptr<Bibliography>();
+  return bib;
 }
 
 

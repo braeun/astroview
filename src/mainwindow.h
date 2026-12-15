@@ -85,7 +85,7 @@ private:
   QPoint lastImagePos;
   QStringList recentProjects;
   QList<QAction*> recentProjectsActions;
-  Bibliography bibliography;
+  std::unique_ptr<Bibliography> bibliography;
   BibliographyDialog* bibliographyDialog;
 };
 #endif // MAINWINDOW_H

@@ -1,18 +1,20 @@
 #include "bibliographydialog.h"
 #include "ui_bibliographydialog.h"
+#include "../settings.h"
 #include "../bib/bibliography.h"
 #include "../bib/bibliographytablemodel.h"
 #include "../bib/bibentry.h"
+#include "../io/io.h"
 #include <QClipboard>
 #include <QMenu>
+#include <QSettings>
 
 BibliographyDialog::BibliographyDialog(QWidget *parent):QDialog(parent),
-  ui(new Ui::BibliographyDialog),
-  bib(nullptr)
+  ui(new Ui::BibliographyDialog)
 {
   ui->setupUi(this);
   ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-  model = new BibliographyTableModel(bib,this);
+  model = new BibliographyTableModel(nullptr,this);
   ui->tableView->setModel(model);
 
   contextMenu = new QMenu(this);
@@ -31,7 +33,10 @@ BibliographyDialog::~BibliographyDialog()
 
 void BibliographyDialog::setBibliography(Bibliography* bib)
 {
-  this->bib = bib;
+  if (!bib || bib->isGlobal())
+    ui->titleLabel->setText("Bibliography (Global)");
+  else
+    ui->titleLabel->setText("Bibliography (Project)");
   auto old = ui->tableView->model();
   model = new BibliographyTableModel(bib,this);
   ui->tableView->setModel(model);
@@ -61,14 +66,18 @@ void BibliographyDialog::commitEntry()
   e.setYear(ui->yearField->text());
   e.setIsbn(ui->isbnField->text());
   model->addEntry(e);
+  if (model->getBibliography() && model->getBibliography()->isGlobal())
+  {
+    io::writeBibliography(QSettings().value(settings::bib_global_file,"").toString(),model->getBibliography());
+  }
 }
 
 void BibliographyDialog::entrySelected(const QModelIndex& index)
 {
-  if (bib)
+  if (model->getBibliography())
   {
-    QString key = bib->getKeys()[index.row()];
-    const BibEntry& e = bib->getEntry(key);
+    QString key = model->getBibliography()->getKeys()[index.row()];
+    const BibEntry& e = model->getBibliography()->getEntry(key);
     ui->keyField->setText(e.getKey());
     ui->typeBox->setCurrentIndex(e.getType());
     ui->authorField->setText(e.getAuthor());
@@ -87,7 +96,7 @@ void BibliographyDialog::copySelectedAsString()
   QString txt;
   for (const auto& index : ui->tableView->selectionModel()->selectedRows())
   {
-    BibEntry e = bib->getEntry(bib->getKeys()[index.row()]);
+    BibEntry e = model->getBibliography()->getEntry(model->getBibliography()->getKeys()[index.row()]);
     if (!txt.isEmpty()) txt += "\n";
     txt += e.getAuthor();
     txt += ", " + e.getTitle();
