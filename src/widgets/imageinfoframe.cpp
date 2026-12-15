@@ -28,6 +28,7 @@ ImageInfoFrame::~ImageInfoFrame()
 
 void ImageInfoFrame::setData(ImageMetadata* data)
 {
+  QSignalBlocker block(ui->notesField);
   this->data = data;
   auto model = new ImageMetadataTableModel(data,this);
   auto oldmodel = ui->tableView->model();

@@ -6,6 +6,8 @@ namespace settings {
 const char* bib_global = "bibliography/global";
 bool bib_global_value = false;
 const char* bib_global_file = "bibliography/globalfile";
+const char* bib_export_path = "bibliography/exportpath";
+const char* bib_export_filter = "bibliography/exportfilter";
 
 const char* display_text_offset_x = "display/text/offsetx";
 const int display_text_offset_value_x = 5;

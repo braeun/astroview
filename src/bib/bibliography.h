@@ -12,11 +12,15 @@ public:
 
   bool isGlobal() const;
 
+  bool isEmpty() const;
+
   void clear();
 
   size_t getEntryCount() const;
 
   const std::map<QString,BibEntry>& getEntries() const;
+
+  bool containsEntry(const QString& key) const;
 
   void addEntry(const BibEntry& e);
 

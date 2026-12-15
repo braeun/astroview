@@ -20,6 +20,7 @@ AnnotationFrame::~AnnotationFrame()
 
 void AnnotationFrame::setAnnotation(Annotation* a)
 {
+  QSignalBlocker block(ui->notesField);
   annotation = a;
   if (annotation)
   {

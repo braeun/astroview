@@ -1,11 +1,13 @@
 #include "bibliographydialog.h"
 #include "ui_bibliographydialog.h"
+#include "importbibliographydialog.h"
 #include "../settings.h"
 #include "../bib/bibliography.h"
 #include "../bib/bibliographytablemodel.h"
 #include "../bib/bibentry.h"
 #include "../io/io.h"
 #include <QClipboard>
+#include <QFileDialog>
 #include <QMenu>
 #include <QSettings>
 
@@ -24,6 +26,8 @@ BibliographyDialog::BibliographyDialog(QWidget *parent):QDialog(parent),
   connect(ui->tableView,&QTableView::customContextMenuRequested,this,&BibliographyDialog::contextMenuRequested);
   connect(ui->tableView,&QTableView::clicked,this,&BibliographyDialog::entrySelected);
   connect(ui->commitButton,&QAbstractButton::clicked,this,&BibliographyDialog::commitEntry);
+  connect(ui->exportButton,&QAbstractButton::clicked,this,&BibliographyDialog::exportBibliography);
+  connect(ui->importButton,&QAbstractButton::clicked,this,&BibliographyDialog::importBibliography);
 }
 
 BibliographyDialog::~BibliographyDialog()
@@ -109,3 +113,93 @@ void BibliographyDialog::deleteSelected()
 {
   model->deleteEntries(ui->tableView->selectionModel()->selectedRows());
 }
+
+const char* export_filter = "JSON file (*.json)";
+
+void BibliographyDialog::exportBibliography()
+{
+  if (model && model->getBibliography())
+  {
+    QString path = QSettings().value(settings::bib_export_path,"").toString();
+    QString filter = QSettings().value(settings::bib_export_filter,"").toString();
+    QString fn = QFileDialog::getSaveFileName(this,QApplication::applicationDisplayName(),path,export_filter,&filter);
+    if (!fn.isNull())
+    {
+      QSettings().setValue(settings::bib_export_filter,filter);
+      QFileInfo info(fn);
+      QSettings().setValue(settings::bib_export_path,info.absolutePath());
+      io::writeBibliography(fn,model->getBibliography());
+    }
+  }
+}
+
+void BibliographyDialog::importBibliography()
+{
+  if (model && model->getBibliography())
+  {
+    auto bib = model->getBibliography();
+    QString path = QSettings().value(settings::bib_export_path,"").toString();
+    QString filter = QSettings().value(settings::bib_export_filter,"").toString();
+    QString fn = QFileDialog::getOpenFileName(this,QApplication::applicationDisplayName(),path,export_filter,&filter);
+    if (!fn.isNull())
+    {
+      QSettings().setValue(settings::bib_export_filter,filter);
+      QFileInfo info(fn);
+      QSettings().setValue(settings::bib_export_path,info.absolutePath());
+      auto newbib = io::readBibliography(fn);
+      if (!newbib->isEmpty())
+      {
+        int newEntries = 0;
+        int dupEntries = 0;
+        for (const QString& key : bib->getKeys())
+        {
+          if (bib->containsEntry(key))
+            ++dupEntries;
+          else
+            ++newEntries;
+        }
+        ImportBibliographyDialog::Mode mode = ImportBibliographyDialog::Ignore;
+        if (dupEntries > 0)
+        {
+          auto dlg = new ImportBibliographyDialog(fn,newEntries,dupEntries,this);
+          if (dlg->exec())
+          {
+            mode = dlg->getMode();
+          }
+          else
+          {
+            mode = ImportBibliographyDialog::Cancel;
+          }
+          dlg->deleteLater();
+        }
+        if (mode == ImportBibliographyDialog::Cancel)
+        {
+          return;
+        }
+        else if (mode == ImportBibliographyDialog::Overwrite)
+        {
+          for (const auto& [key,entry] : newbib->getEntries())
+          {
+            bib->addEntry(entry);
+          }
+        }
+        else if (mode == ImportBibliographyDialog::Ignore)
+        {
+          for (const auto& [key,entry] : newbib->getEntries())
+          {
+            if (!bib->containsEntry(key)) bib->addEntry(entry);
+          }
+        }
+        if (bib->isGlobal())
+        {
+          io::writeBibliography(QSettings().value(settings::bib_global_file,"").toString(),bib);
+        }
+        /* update table: just delete the table model and create a new one */
+        setBibliography(bib);
+      }
+    }
+  }
+}
+
+
+

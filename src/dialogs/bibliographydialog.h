@@ -27,6 +27,8 @@ private:
   void entrySelected(const QModelIndex& index);
   void copySelectedAsString();
   void deleteSelected();
+  void exportBibliography();
+  void importBibliography();
 
   Ui::BibliographyDialog *ui;
   BibliographyTableModel* model;

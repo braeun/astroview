@@ -65,8 +65,7 @@ QString ImageMetadata::getValue(const QString& key) const
 
 void ImageMetadata::setValue(const QString& key, const QString& value)
 {
-  if (entries.find(key) == entries.end()) return;
-  entries.at(key).value = value;
+  entries[key].value = value;
 }
 
 QString ImageMetadata::getComment(const QString& key) const
@@ -77,8 +76,7 @@ QString ImageMetadata::getComment(const QString& key) const
 
 void ImageMetadata::setComment(const QString& key, const QString& value)
 {
-  if (entries.find(key) == entries.end()) return;
-  entries.at(key).comment = value;
+  entries[key].comment = value;
 }
 
 void ImageMetadata::setHistory(const QStringList& h)

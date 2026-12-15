@@ -10,6 +10,11 @@ bool Bibliography::isGlobal() const
   return global;
 }
 
+bool Bibliography::isEmpty() const
+{
+  return entries.empty();
+}
+
 void Bibliography::clear()
 {
   entries.clear();
@@ -23,6 +28,11 @@ size_t Bibliography::getEntryCount() const
 const std::map<QString,BibEntry>& Bibliography::getEntries() const
 {
   return entries;
+}
+
+bool Bibliography::containsEntry(const QString& key) const
+{
+  return entries.find(key) != entries.end();
 }
 
 void Bibliography::addEntry(const BibEntry& e)

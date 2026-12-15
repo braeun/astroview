@@ -43,6 +43,7 @@ add_executable(astroview
   dialogs/bibliographydialog.h dialogs/bibliographydialog.cpp dialogs/bibliographydialog.ui
   bib/bibliographytablemodel.h bib/bibliographytablemodel.cpp
   bib/bibio.h bib/bibio.cpp
+  dialogs/importbibliographydialog.h dialogs/importbibliographydialog.cpp dialogs/importbibliographydialog.ui
 )
 
 target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})
