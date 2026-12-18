@@ -42,7 +42,11 @@
        <bool>true</bool>
       </attribute>
      </widget>
-     <widget class="QPlainTextEdit" name="notesField"/>
+     <widget class="QPlainTextEdit" name="notesField">
+      <property name="lineWrapMode">
+       <enum>QPlainTextEdit::LineWrapMode::NoWrap</enum>
+      </property>
+     </widget>
     </widget>
    </item>
   </layout>

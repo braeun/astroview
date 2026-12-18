@@ -2,6 +2,7 @@
 #include "imageiofactory.h"
 #include "json.hpp"
 #include "../project.h"
+#include "../settings.h"
 #include "../bib/bibliography.h"
 #include <spdlog/spdlog.h>
 #include <unistd.h>
@@ -244,9 +245,19 @@ bool write(const QString& filename, const Project* project)
     ji["pixels"] = nlohmann::json::binary(data,128);
   }
   json["image"] = ji;
+  std::string fn = filename.toStdString();
+  if (std::filesystem::exists(fn) && QSettings().value(settings::io_save_backup,settings::io_save_backup_value).toBool())
+  {
+    std::error_code ec;
+    std::string fnbackup = fn + '~';
+    if (!std::filesystem::copy_file(fn,fnbackup,std::filesystem::copy_options::overwrite_existing,ec))
+    {
+      spdlog::get(appLogger)->warn("Failed to create backup: {}",ec.message());
+    }
+  }
   if (purejson)
   {
-    std::ofstream s(filename.toStdString());
+    std::ofstream s(fn);
     if (!s.fail())
     {
       s << std::setw(2) << json;
@@ -256,7 +267,7 @@ bool write(const QString& filename, const Project* project)
   }
   else
   {
-    std::ofstream s(filename.toStdString(),std::ios::binary);
+    std::ofstream s(fn,std::ios::binary);
     if (!s.fail())
     {
       auto v = nlohmann::json::to_bson(json);

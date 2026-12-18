@@ -98,13 +98,12 @@ void BibliographyDialog::entrySelected(const QModelIndex& index)
 void BibliographyDialog::copySelectedAsString()
 {
   QString txt;
+  QString fmt = QSettings().value(settings::bib_format_insert,settings::bib_format_insert_value).toString();
   for (const auto& index : ui->tableView->selectionModel()->selectedRows())
   {
     BibEntry e = model->getBibliography()->getEntry(model->getBibliography()->getKeys()[index.row()]);
     if (!txt.isEmpty()) txt += "\n";
-    txt += e.getAuthor();
-    txt += ", " + e.getTitle();
-    txt += " ";
+    txt += e.format(fmt);
   }
   QApplication::clipboard()->setText(txt);
 }

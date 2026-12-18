@@ -50,9 +50,15 @@ public:
   void setPages(const QString& newPages);
 
   Type getType() const;
+
   void setType(Type newType);
 
+  QString format(QString fmt);
+
 private:
+  QString getValue(const QString& token);
+
+
   QString key;
   Type type;
   QString author;

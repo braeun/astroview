@@ -8,6 +8,8 @@ bool bib_global_value = false;
 const char* bib_global_file = "bibliography/globalfile";
 const char* bib_export_path = "bibliography/exportpath";
 const char* bib_export_filter = "bibliography/exportfilter";
+const char* bib_format_insert = "bibliography/format/insert";
+const char* bib_format_insert_value = "{author}, {title}";
 
 const char* display_text_offset_x = "display/text/offsetx";
 const int display_text_offset_value_x = 5;
@@ -19,6 +21,8 @@ const char* io_image_path_value = ".";
 const char* io_project_path = "io/projectpath";
 const char* io_project_path_value = ".";
 const char* io_project_filter = "io/projectfilter";
+const char* io_save_backup = "io/savebackup";
+bool io_save_backup_value = true;
 const char* io_recent_files = "io/recentfiles";
 const int io_recent_files_max_count = 10;
 const char* io_screenshot_path = "io/screenshotpath";

@@ -34,6 +34,7 @@
 #include <QCloseEvent>
 #include <QDockWidget>
 #include <QFileDialog>
+#include <QLabel>
 #include <QMenu>
 #include <QMessageBox>
 #include <QSettings>
@@ -73,6 +74,9 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   setupAnnotationDock();
   setupImageInfoDock();
   setupLoggingDock();
+
+  projectLabel = new QLabel();
+  ui->statusbar->addPermanentWidget(projectLabel);
 
   imageContextMenu = new QMenu(this);
   imageContextMenu->addAction("Annotate...",this,&MainWindow::annotate);
@@ -315,7 +319,6 @@ void MainWindow::open(const QString& fn)
   QApplication::setOverrideCursor(Qt::BusyCursor);
   closeProject();
   project = io::read(fn);
-  project->setFilename(fn);
   QApplication::restoreOverrideCursor();
   enableMenus();
   if (!project)
@@ -325,6 +328,7 @@ void MainWindow::open(const QString& fn)
     return;
   }
   spdlog::get(appLogger)->info("Opened project "+fn.toStdString());
+  project->setFilename(fn);
   recentProjects.removeAll(fn);
   recentProjects.push_front(fn);
   while (recentProjects.size() > settings::io_recent_files_max_count)
@@ -332,6 +336,7 @@ void MainWindow::open(const QString& fn)
     recentProjects.pop_back();
   }
   QSettings().setValue(settings::io_recent_files,recentProjects);
+  projectLabel->setText(fn);
   updateRecentFilesMenu();
   displayFrame->displayProject(project.get());
   annotationsFrame->setAnnotations(&project->getAnnotations());

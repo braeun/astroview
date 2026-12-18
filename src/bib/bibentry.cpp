@@ -104,3 +104,66 @@ void BibEntry::setType(Type newType)
 {
   type = newType;
 }
+
+QString BibEntry::format(QString fmt)
+{
+  QString s;
+  int start = 0;
+  while (start < fmt.length())
+  {
+    int p = fmt.indexOf('{',start);
+    if (p < 0)
+    {
+      s += fmt.mid(start);
+      start = fmt.length();
+    }
+    else
+    {
+      s += fmt.mid(start,p-start);
+      start = p + 1;
+      p = fmt.indexOf('}',start);
+      if (p < 0)
+      {
+        s += '{' + fmt.mid(start);
+        start = fmt.length();
+      }
+      else
+      {
+        QString token = fmt.mid(start,p-start);
+        start = p + 1;
+        s += getValue(token);
+      }
+    }
+  }
+  return s;
+}
+
+
+
+QString BibEntry::getValue(const QString& token)
+{
+  QString s = token.toLower();
+  if (s == "author") return author;
+  if (s == "title") return title;
+  if (s == "journal") return journal;
+  if (s == "volume") return volume;
+  if (s == "pages") return pages;
+  if (s == "publisher") return publisher;
+  if (s == "year") return year;
+  if (s == "isbn") return isbn;
+  if (s == "type")
+  {
+    switch (type)
+    {
+      case Article:
+        return "Article";
+      case Book:
+        return "Book";
+      case Report:
+        return "Report";
+    }
+  }
+  return token;
+}
+
+

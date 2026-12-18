@@ -8,6 +8,8 @@ extern bool bib_global_value;
 extern const char* bib_global_file;
 extern const char* bib_export_path;
 extern const char* bib_export_filter;
+extern const char* bib_format_insert;
+extern const char* bib_format_insert_value;
 
 extern const char* display_text_offset_x;
 extern const int display_text_offset_value_x;
@@ -19,6 +21,8 @@ extern const char* io_image_path_value;
 extern const char* io_project_path;
 extern const char* io_project_path_value;
 extern const char* io_project_filter;
+extern const char* io_save_backup;
+extern bool io_save_backup_value;
 extern const char* io_recent_files;
 extern const int io_recent_files_max_count;
 extern const char* io_screenshot_path;

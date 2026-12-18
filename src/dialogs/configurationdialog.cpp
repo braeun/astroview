@@ -74,8 +74,10 @@ void ConfigurationDialog::commitFields(QSettings &settings)
   settings.setValue(astrodb::settings::database_user,connectionWidget->getUser());
   settings.setValue(astrodb::settings::database_passwd,connectionWidget->getPassword());
 #endif
+
   settings.setValue(settings::bib_global,ui->globalBibButton->isChecked());
   settings.setValue(settings::bib_global_file,ui->globalBibField->text());
+  settings.setValue(settings::bib_format_insert,ui->insertFormatField->text());
 
   settings.setValue(settings::log_level_app,static_cast<int>(spdlog::level::from_str(ui->appLevelBox->currentText().toStdString())));
   settings.setValue(settings::log_level_analyse,static_cast<int>(spdlog::level::from_str(ui->analyseLevelBox->currentText().toStdString())));
@@ -111,9 +113,11 @@ void ConfigurationDialog::updateFields(const QSettings &settings)
   connectionWidget->setUser(settings.value(astrodb::settings::database_user,astrodb::settings::database_user_value).toString());
   connectionWidget->setPassword(settings.value(astrodb::settings::database_passwd,astrodb::settings::database_passwd_value).toString());
 #endif
+
   ui->globalBibButton->setChecked(settings.value(settings::bib_global,settings::bib_global_value).toBool());
   ui->internalBibButton->setChecked(!settings.value(settings::bib_global,settings::bib_global_value).toBool());
   ui->globalBibField->setText(settings.value(settings::bib_global_file,"").toString());
+  ui->insertFormatField->setText(settings.value(settings::bib_format_insert,settings::bib_format_insert_value).toString());
 
   std::string txt = spdlog::level::to_string_view(static_cast<spdlog::level::level_enum>(settings.value(settings::log_level_app,settings::log_level_app_value).toInt())).data();
   ui->appLevelBox->setCurrentText(QString::fromStdString(txt));

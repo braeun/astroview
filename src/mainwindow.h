@@ -17,6 +17,7 @@ class ImageWidget;
 class LogFrame;
 class ImageInfoFrame;
 class QAction;
+class QLabel;
 class QMenu;
 class QTextEdit;
 
@@ -81,6 +82,7 @@ private:
   ImageInfoFrame* imageInfoFrame;
   LogFrame* logFrame;
   QMenu* imageContextMenu;
+  QLabel* projectLabel;
   std::unique_ptr<Project> project;
   QPoint lastImagePos;
   QStringList recentProjects;
