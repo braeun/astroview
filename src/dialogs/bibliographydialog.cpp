@@ -19,6 +19,11 @@ BibliographyDialog::BibliographyDialog(QWidget *parent):QDialog(parent),
   model = new BibliographyTableModel(nullptr,this);
   ui->tableView->setModel(model);
 
+  auto exportbtn = ui->buttonBox->addButton("Export...",QDialogButtonBox::ActionRole);
+  connect(exportbtn,&QAbstractButton::pressed,this,&BibliographyDialog::exportBibliography);
+  auto importbtn = ui->buttonBox->addButton("Import...",QDialogButtonBox::ActionRole);
+  connect(importbtn,&QAbstractButton::pressed,this,&BibliographyDialog::importBibliography);
+
   contextMenu = new QMenu(this);
   contextMenu->addAction("Copy As String",this,&BibliographyDialog::copySelectedAsString);
   contextMenu->addAction("Delete Selected...",this,&BibliographyDialog::deleteSelected);
@@ -26,8 +31,7 @@ BibliographyDialog::BibliographyDialog(QWidget *parent):QDialog(parent),
   connect(ui->tableView,&QTableView::customContextMenuRequested,this,&BibliographyDialog::contextMenuRequested);
   connect(ui->tableView,&QTableView::clicked,this,&BibliographyDialog::entrySelected);
   connect(ui->commitButton,&QAbstractButton::clicked,this,&BibliographyDialog::commitEntry);
-  connect(ui->exportButton,&QAbstractButton::clicked,this,&BibliographyDialog::exportBibliography);
-  connect(ui->importButton,&QAbstractButton::clicked,this,&BibliographyDialog::importBibliography);
+  connect(ui->clearButton,&QAbstractButton::clicked,this,&BibliographyDialog::clearInput);
 }
 
 BibliographyDialog::~BibliographyDialog()
@@ -74,6 +78,20 @@ void BibliographyDialog::commitEntry()
   {
     io::writeBibliography(QSettings().value(settings::bib_global_file,"").toString(),model->getBibliography());
   }
+}
+
+void BibliographyDialog::clearInput()
+{
+  ui->keyField->clear();
+  ui->typeBox->setCurrentIndex(0);
+  ui->authorField->clear();
+  ui->titleField->clear();
+  ui->journalField->clear();
+  ui->volumeField->clear();
+  ui->pagesField->clear();
+  ui->publisherField->clear();
+  ui->yearField->clear();
+  ui->isbnField->clear();
 }
 
 void BibliographyDialog::entrySelected(const QModelIndex& index)

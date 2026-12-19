@@ -22,7 +22,7 @@
 #include "widgets/displayframe.h"
 #include "widgets/imagewidget.h"
 #include "widgets/logframe.h"
-#include "widgets/imageinfoframe.h"
+#include "widgets/projectinfoframe.h"
 #ifdef HAVE_ASTRODB
 #include <astrodb/bodyfeaturetable.h>
 #include <astrodb/database.h>
@@ -72,7 +72,7 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   setupDisplayControlDock();
   setupAnnotationsDock();
   setupAnnotationDock();
-  setupImageInfoDock();
+  setupProjectInfoDock();
   setupLoggingDock();
 
   projectLabel = new QLabel();
@@ -202,16 +202,16 @@ void MainWindow::setupDisplayControlDock()
   displayDockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F1));
 }
 
-void MainWindow::setupImageInfoDock()
+void MainWindow::setupProjectInfoDock()
 {
-  QDockWidget *imageInfoDockWidget = new QDockWidget(tr("Image Info"), this);
-  imageInfoDockWidget->setObjectName("metadata");
-  imageInfoDockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
-  imageInfoFrame = new ImageInfoFrame();
-  addDockWidget(Qt::LeftDockWidgetArea,imageInfoDockWidget);
-  imageInfoDockWidget->setWidget(imageInfoFrame);
-  ui->menuWindow->addAction(imageInfoDockWidget->toggleViewAction());
-  imageInfoDockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F4));
+  QDockWidget *projectInfoDockWidget = new QDockWidget(tr("Project Info"), this);
+  projectInfoDockWidget->setObjectName("metadata");
+  projectInfoDockWidget->setAllowedAreas(Qt::AllDockWidgetAreas);
+  projectInfoFrame = new ProjectInfoFrame();
+  addDockWidget(Qt::LeftDockWidgetArea,projectInfoDockWidget);
+  projectInfoDockWidget->setWidget(projectInfoFrame);
+  ui->menuWindow->addAction(projectInfoDockWidget->toggleViewAction());
+  projectInfoDockWidget->toggleViewAction()->setShortcut(QKeySequence(Qt::Key_F4));
 }
 
 void MainWindow::setupLoggingDock()
@@ -260,7 +260,7 @@ void MainWindow::closeProject()
     if (bibliographyDialog) bibliographyDialog->setBibliography(nullptr);
     displayFrame->displayProject(nullptr);
     annotationsFrame->setAnnotations(nullptr);
-    imageInfoFrame->setData(nullptr);
+    projectInfoFrame->setProject(nullptr);
     project.reset();
   }
 }
@@ -278,7 +278,7 @@ void MainWindow::create()
     {
       displayFrame->displayProject(project.get());
       annotationsFrame->setAnnotations(&project->getAnnotations());
-      imageInfoFrame->setData(&project->getImageMetadata());
+      projectInfoFrame->setProject(project.get());
       if (bibliographyDialog) bibliographyDialog->setBibliography(&project->getBibliography());
     }
     else
@@ -340,7 +340,7 @@ void MainWindow::open(const QString& fn)
   updateRecentFilesMenu();
   displayFrame->displayProject(project.get());
   annotationsFrame->setAnnotations(&project->getAnnotations());
-  imageInfoFrame->setData(&project->getImageMetadata());
+  projectInfoFrame->setProject(project.get());
   if (bibliographyDialog) bibliographyDialog->setBibliography(&project->getBibliography());
 }
 
@@ -430,7 +430,7 @@ void MainWindow::resetImage()
     QSettings().setValue(settings::io_image_path,info.absolutePath());
     io::reset_image(project.get(),fn);
     imageWidget->update();
-    imageInfoFrame->setData(&project->getImageMetadata());
+    projectInfoFrame->setProject(project.get());
   }
 }
 

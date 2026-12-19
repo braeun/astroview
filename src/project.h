@@ -21,6 +21,8 @@ public:
 
   Project(const QString& name, Type t);
 
+  void setName(const QString& s);
+
   QString getName() const;
 
   void setFilename(const QString& fn);

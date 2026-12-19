@@ -36,9 +36,9 @@ ConfigurationDialog::ConfigurationDialog( QWidget *parent):QDialog(parent),
     ui->displayLevelBox->addItem(QString(level.data()));
     ui->fileLevelBox->addItem(QString(level.data()));
   }
-  auto savebtn = ui->buttonBox->addButton("Save",QDialogButtonBox::ActionRole);
+  auto savebtn = ui->buttonBox->addButton("Save...",QDialogButtonBox::ActionRole);
   connect(savebtn,&QAbstractButton::pressed,this,&ConfigurationDialog::saveSettings);
-  auto loadbtn = ui->buttonBox->addButton("Load",QDialogButtonBox::ActionRole);
+  auto loadbtn = ui->buttonBox->addButton("Load...",QDialogButtonBox::ActionRole);
   connect(loadbtn,&QAbstractButton::pressed,this,&ConfigurationDialog::loadSettings);
   QSettings settings;
   updateFields(settings);

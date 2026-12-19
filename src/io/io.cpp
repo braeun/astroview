@@ -379,7 +379,7 @@ void read(nlohmann::json json, Bibliography& bib)
       e.setPages(QString::fromStdString(tmp.value("pages","")));
       e.setPublisher(QString::fromStdString(tmp.value("publisher","")));
       e.setYear(QString::fromStdString(tmp.value("year","")));
-      e.setIsbn(QString::fromStdString(tmp.value("ibsn","")));
+      e.setIsbn(QString::fromStdString(tmp.value("isbn","")));
       bib.addEntry(e);
     }
   }

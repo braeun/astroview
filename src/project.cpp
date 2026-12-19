@@ -10,6 +10,11 @@ Project::Project(const QString& name, Type t):
 {
 }
 
+void Project::setName(const QString& s)
+{
+  name = s;
+}
+
 QString Project::getName() const
 {
   return name;

@@ -129,7 +129,14 @@
        </widget>
       </item>
       <item>
-       <widget class="QPlainTextEdit" name="notesField"/>
+       <widget class="QTextEdit" name="notesField">
+        <property name="contextMenuPolicy">
+         <enum>Qt::ContextMenuPolicy::CustomContextMenu</enum>
+        </property>
+        <property name="autoFormatting">
+         <set>QTextEdit::AutoFormattingFlag::AutoAll</set>
+        </property>
+       </widget>
       </item>
      </layout>
     </widget>

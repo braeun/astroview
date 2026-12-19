@@ -79,7 +79,7 @@
       <item row="2" column="0">
        <widget class="QLabel" name="label_4">
         <property name="text">
-         <string>FIlename:</string>
+         <string>Filename:</string>
         </property>
        </widget>
       </item>

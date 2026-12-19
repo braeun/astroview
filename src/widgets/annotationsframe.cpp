@@ -251,6 +251,7 @@ void AnnotationsFrame::editSelected()
         emit annotationsChanged();
         update();
       }
+      d->deleteLater();
     }
   }
 }
@@ -267,6 +268,7 @@ void AnnotationsFrame::moveSelectedTo(int index)
         return;
       }
       index = d->getLayer();
+      d->deleteLater();
     }
     emit annotationSelected(-1,-1);
     std::vector<Annotation> list;

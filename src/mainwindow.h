@@ -15,7 +15,7 @@ class DisplayControlFrame;
 class DisplayFrame;
 class ImageWidget;
 class LogFrame;
-class ImageInfoFrame;
+class ProjectInfoFrame;
 class QAction;
 class QLabel;
 class QMenu;
@@ -45,7 +45,7 @@ private:
   void setupAnnotationsDock();
   void setupAnnotationDock();
   void setupDisplayControlDock();
-  void setupImageInfoDock();
+  void setupProjectInfoDock();
   void setupLoggingDock();
   void updateRecentFilesMenu();
   void enableMenus();
@@ -79,7 +79,7 @@ private:
   AnnotationFrame* annotationFrame;
   DisplayControlFrame* displayControlWidget;
   DatabaseDialog* databaseDialog;
-  ImageInfoFrame* imageInfoFrame;
+  ProjectInfoFrame* projectInfoFrame;
   LogFrame* logFrame;
   QMenu* imageContextMenu;
   QLabel* projectLabel;

@@ -24,6 +24,7 @@ public:
 private:
   void contextMenuRequested(const QPoint &pos);
   void commitEntry();
+  void clearInput();
   void entrySelected(const QModelIndex& index);
   void copySelectedAsString();
   void deleteSelected();
