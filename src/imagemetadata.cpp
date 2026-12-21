@@ -23,13 +23,6 @@
 #include "imagemetadata.h"
 #include <QTimeZone>
 
-// const char* ImageMetadata::keyObject = "OBJECT";
-// const char* ImageMetadata::keyInstrument = "INSTRUME";
-// const char* ImageMetadata::keyTelescope = "TELESCOP";
-// const char* ImageMetadata::keyObserver = "OBSERVER";
-// const char* ImageMetadata::keyExpTime = "EXPTIME";
-// const char* ImageMetadata::keyDateObs = "DATE-OBS";
-// const char* ImageMetadata::keyTimeObs = "TIME-OBS";
 const char* ImageMetadata::keyObject = "Object";
 const char* ImageMetadata::keyInstrument = "Camera";
 const char* ImageMetadata::keyTelescope = "Telescope";
@@ -75,6 +68,20 @@ void ImageMetadata::removeEntry(const QString& key)
 {
   entries.erase(key);
   updateKeys();
+}
+
+void ImageMetadata::changeKey(const QString& oldKey, const QString& newKey)
+{
+  for (QString& key : keys)
+  {
+    if (key == oldKey)
+    {
+      key = newKey;
+    }
+  }
+  auto entry = entries[oldKey];
+  entries.erase(oldKey);
+  entries[newKey] = entry;
 }
 
 QString ImageMetadata::getValue(const QString& key) const

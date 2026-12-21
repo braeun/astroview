@@ -28,8 +28,6 @@ public:
 
 private:
   ImageMetadata* metadata;
-  static std::vector<const char*> standardKeys;
-  static std::vector<const char*> standardHeaders;
 };
 
 #endif // IMAGEMETADATATABLEMODEL_H

@@ -51,6 +51,8 @@ public:
 
   void removeEntry(const QString& key);
 
+  void changeKey(const QString& oldKey, const QString& newKey);
+
   QString getValue(const QString& key) const;
 
   void setValue(const QString& key, const QString& value);
