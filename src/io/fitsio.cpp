@@ -5,6 +5,16 @@
 
 static const char* filename_filter = "FITS Image (*.fts *.fit *.fits *.fts.gz *.fit.gz *.fits.gz)";
 
+std::map<QString,QString> FitsIO::keyTranslations{
+  { "OBJECT", ImageMetadata::keyObject },
+  { "INSTRUME", ImageMetadata::keyInstrument },
+  { "TELESCOP", ImageMetadata::keyTelescope },
+  { "OBSERVER", ImageMetadata::keyObserver },
+  { "EXPTIME", ImageMetadata::keyExpTime },
+  { "DATE-OBS", ImageMetadata::keyDateObs },
+  { "TIME-OBS", ImageMetadata::keyTimeObs },
+};
+
 FitsIO::FitsIO(const QString& filename):ImageIOHandler(filename)
 {
 }
@@ -58,15 +68,20 @@ void FitsIO::read()
     //    QString time = "";
     for (const auto& entry : keywords)
     {
+      QString key = QString::fromStdString(entry.first);
+      if (keyTranslations.find(key) != keyTranslations.end())
+      {
+        key = keyTranslations.at(key);
+      }
       if (entry.second->keytype() == CCfits::Tlogical)
       {
         bool flag;
         flag = entry.second->value(flag);
-        metadata.addEntry(QString::fromStdString(entry.first),flag?"T":"F",QString::fromStdString(entry.second->comment()));
+        metadata.addEntry(key,flag?"T":"F",QString::fromStdString(entry.second->comment()));
       }
       else
       {
-        metadata.addEntry(QString::fromStdString(entry.first),QString::fromStdString(entry.second->value(v)),QString::fromStdString(entry.second->comment()));
+        metadata.addEntry(key,QString::fromStdString(entry.second->value(v)),QString::fromStdString(entry.second->comment()));
       }
     }
     QString history = QString::fromStdString(fits.pHDU().history());
@@ -171,15 +186,20 @@ void FitsIO::readHDU(CCfits::HDU* hdu)
     }
     for (const auto& entry : keywords)
     {
+      QString key = QString::fromStdString(entry.first);
+      if (keyTranslations.find(key) != keyTranslations.end())
+      {
+        key = keyTranslations.at(key);
+      }
       if (entry.second->keytype() == CCfits::Tlogical)
       {
         bool flag;
         flag = entry.second->value(flag);
-        data.addEntry(QString::fromStdString(entry.first),flag?"T":"F",QString::fromStdString(entry.second->comment()));
+        data.addEntry(key,flag?"T":"F",QString::fromStdString(entry.second->comment()));
       }
       else
       {
-        data.addEntry(QString::fromStdString(entry.first),QString::fromStdString(entry.second->value(v)),QString::fromStdString(entry.second->comment()));
+        data.addEntry(key,QString::fromStdString(entry.second->value(v)),QString::fromStdString(entry.second->comment()));
       }
     }
     QString history = QString::fromStdString(hdu->history());

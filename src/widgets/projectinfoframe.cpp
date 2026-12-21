@@ -3,8 +3,10 @@
 #include "../imagemetadata.h"
 #include "../imagemetadatatablemodel.h"
 #include "../project.h"
+#include "../dialogs/imagemetadataentrydialog.h"
 #include "../dialogs/projecteditordialog.h"
 #include <QMenu>
+#include <QMessageBox>
 
 std::vector<const char*> ProjectInfoFrame::standardKeys{
   ImageMetadata::keyObject,
@@ -22,12 +24,17 @@ ProjectInfoFrame::ProjectInfoFrame(QWidget *parent):QFrame(parent),
   ui->setupUi(this);
   ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 
-  contextMenu = ui->notesField->createStandardContextMenu();
-  contextMenu->addSeparator();
-  contextMenu->addAction("Open editor...",this,[this](){ editNotes(); });
+  tableContextMenu = new QMenu(this);
+  tableContextMenu->addAction("New...",this,&ProjectInfoFrame::newEntry);
+  tableContextMenu->addAction("Delete Selected...",this,&ProjectInfoFrame::deleteSelected);
 
+  notesContextMenu = ui->notesField->createStandardContextMenu();
+  notesContextMenu->addSeparator();
+  notesContextMenu->addAction("Open editor...",this,[this](){ editNotes(); });
+
+  connect(ui->tableView,&QTextEdit::customContextMenuRequested,this,&ProjectInfoFrame::tableContextMenuRequested);
   connect(ui->notesField,&QTextEdit::textChanged,this,&ProjectInfoFrame::notesChanged);
-  connect(ui->notesField,&QTextEdit::customContextMenuRequested,this,&ProjectInfoFrame::contextMenuRequested);
+  connect(ui->notesField,&QTextEdit::customContextMenuRequested,this,&ProjectInfoFrame::notesContextMenuRequested);
 }
 
 ProjectInfoFrame::~ProjectInfoFrame()
@@ -43,7 +50,7 @@ void ProjectInfoFrame::setProject(Project* p)
   if (project)
   {
     data = &project->getImageMetadata();
-    ui->notesField->setMarkdown(project->getImageMetadata().getValue(ImageMetadata::keyFreeNotes));
+    ui->notesField->setMarkdown(project->getNotes());
     ui->projectLabel->setText(project->getName());
   }
   else
@@ -59,16 +66,21 @@ void ProjectInfoFrame::setProject(Project* p)
 
 
 
-void ProjectInfoFrame::contextMenuRequested(const QPoint &pos)
+void ProjectInfoFrame::tableContextMenuRequested(const QPoint &pos)
 {
-  contextMenu->popup(ui->notesField->mapToGlobal(pos));
+  tableContextMenu->popup(ui->tableView->mapToGlobal(pos));
+}
+
+void ProjectInfoFrame::notesContextMenuRequested(const QPoint &pos)
+{
+  notesContextMenu->popup(ui->notesField->mapToGlobal(pos));
 }
 
 void ProjectInfoFrame::notesChanged()
 {
   if (project)
   {
-    project->getImageMetadata().setValue(ImageMetadata::keyFreeNotes,ui->notesField->toMarkdown());
+    project->setNotes(ui->notesField->toMarkdown());
   }
 }
 
@@ -77,10 +89,44 @@ void ProjectInfoFrame::editNotes()
   ProjectEditorDialog* d = new ProjectEditorDialog(project,this);
   if (d->exec())
   {
-    ui->notesField->setMarkdown(project->getImageMetadata().getValue(ImageMetadata::keyFreeNotes));
+    ui->notesField->setMarkdown(project->getNotes());
     ui->projectLabel->setText(project->getName());
   }
   d->deleteLater();
+}
+
+void ProjectInfoFrame::newEntry()
+{
+  auto dlg = new ImageMetadataEntryDialog(this);
+  if (dlg->exec())
+  {
+    QString key = dlg->getKey();
+    if (key.isEmpty())
+    {
+      QMessageBox::warning(this,QApplication::applicationDisplayName(),"Key must not be empty!");
+    }
+    else
+    {
+      ImageMetadata::Entry e;
+      e.value = dlg->getValue();
+      e.comment = dlg->getComment();
+      auto model = dynamic_cast<ImageMetadataTableModel*>(ui->tableView->model());
+      if (model)
+      {
+        model->addEntry(key,e);
+      }
+    }
+  }
+  dlg->deleteLater();
+}
+
+void ProjectInfoFrame::deleteSelected()
+{
+  auto model = dynamic_cast<ImageMetadataTableModel*>(ui->tableView->model());
+  if (model)
+  {
+    model->deleteEntries(ui->tableView->selectionModel()->selectedRows());
+  }
 }
 
 

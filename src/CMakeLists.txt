@@ -46,6 +46,7 @@ add_executable(astroview
   widgets/qtcolorbutton.cpp widgets/qtcolorbutton.h
   widgets/editorframe.h widgets/editorframe.cpp widgets/editorframe.ui
   dialogs/projecteditordialog.h dialogs/projecteditordialog.cpp dialogs/projecteditordialog.ui
+  dialogs/imagemetadataentrydialog.h dialogs/imagemetadataentrydialog.cpp dialogs/imagemetadataentrydialog.ui
 )
 
 target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})

@@ -2,8 +2,7 @@
 #define IMAGEMETADATATABLEMODEL_H
 
 #include <QAbstractTableModel>
-
-class ImageMetadata;
+#include "imagemetadata.h"
 
 class ImageMetadataTableModel : public QAbstractTableModel
 {
@@ -22,6 +21,10 @@ public:
   virtual bool setData(const QModelIndex& index, const QVariant& value, int role) override;
 
   virtual Qt::ItemFlags flags(const QModelIndex& index) const override;
+
+  void addEntry(const QString& key, const ImageMetadata::Entry& e);
+
+  void deleteEntries(const QModelIndexList& list);
 
 private:
   ImageMetadata* metadata;

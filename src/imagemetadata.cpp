@@ -2,7 +2,7 @@
  *                                                                              *
  * AstroView - metadata for the image                                           *
  *                                                                              *
- * modified: 2026-12-12                                                         *
+ * modified: 2026-12-21                                                         *
  *                                                                              *
  ********************************************************************************
  * Copyright (C) Harald Braeuning                                               *
@@ -23,22 +23,35 @@
 #include "imagemetadata.h"
 #include <QTimeZone>
 
-const char* ImageMetadata::keyObject = "OBJECT";
-const char* ImageMetadata::keyInstrument = "INSTRUME";
-const char* ImageMetadata::keyTelescope = "TELESCOP";
-const char* ImageMetadata::keyObserver = "OBSERVER";
-const char* ImageMetadata::keyExpTime = "EXPTIME";
-const char* ImageMetadata::keyDateObs = "DATE-OBS";
-const char* ImageMetadata::keyTimeObs = "TIME-OBS";
-const char* ImageMetadata::keyFreeNotes = "NOTES";
+// const char* ImageMetadata::keyObject = "OBJECT";
+// const char* ImageMetadata::keyInstrument = "INSTRUME";
+// const char* ImageMetadata::keyTelescope = "TELESCOP";
+// const char* ImageMetadata::keyObserver = "OBSERVER";
+// const char* ImageMetadata::keyExpTime = "EXPTIME";
+// const char* ImageMetadata::keyDateObs = "DATE-OBS";
+// const char* ImageMetadata::keyTimeObs = "TIME-OBS";
+const char* ImageMetadata::keyObject = "Object";
+const char* ImageMetadata::keyInstrument = "Camera";
+const char* ImageMetadata::keyTelescope = "Telescope";
+const char* ImageMetadata::keyObserver = "Observer";
+const char* ImageMetadata::keyExpTime = "Exp.Time";
+const char* ImageMetadata::keyDateObs = "Date";
+const char* ImageMetadata::keyTimeObs = "Time";
+
 
 ImageMetadata::ImageMetadata()
 {
 }
 
+size_t ImageMetadata::getEntryCount() const
+{
+  return entries.size();
+}
+
 void ImageMetadata::setEntries(const std::map<QString,ImageMetadata::Entry>& map)
 {
   entries = map;
+  updateKeys();
 }
 
 const std::map<QString,ImageMetadata::Entry>& ImageMetadata::getEntries() const
@@ -50,11 +63,18 @@ void ImageMetadata::addEntry(const QString& key, const QString& value, const QSt
 {
   Entry entry{value,comment};
   entries[key] = entry;
+  updateKeys();
 }
 
 bool ImageMetadata::hasEntry(const QString& key)
 {
   return entries.find(key) != entries.end();
+}
+
+void ImageMetadata::removeEntry(const QString& key)
+{
+  entries.erase(key);
+  updateKeys();
 }
 
 QString ImageMetadata::getValue(const QString& key) const
@@ -77,6 +97,7 @@ QString ImageMetadata::getComment(const QString& key) const
 void ImageMetadata::setComment(const QString& key, const QString& value)
 {
   entries[key].comment = value;
+  updateKeys();
 }
 
 void ImageMetadata::setHistory(const QStringList& h)
@@ -115,5 +136,21 @@ QDateTime ImageMetadata::getObsDateTime() const
     return QDateTime(d,t,QTimeZone::UTC);
   }
   return QDateTime();
+}
+
+const std::vector<QString>& ImageMetadata::getKeys() const
+{
+  return keys;
+}
+
+
+
+void ImageMetadata::updateKeys()
+{
+  keys.clear();
+  for (const auto& [key,value] : entries)
+  {
+    keys.push_back(key);
+  }
 }
 

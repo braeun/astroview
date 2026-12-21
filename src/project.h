@@ -31,6 +31,10 @@ public:
 
   Type getType() const;
 
+  void setNotes(const QString& s);
+
+  QString getNotes() const;
+
   void setImage(const QString& filename, const QImage& img, const ImageMetadata& data);
 
   QString getImageFilename() const;
@@ -62,6 +66,7 @@ private:
   QString name;
   QString filename;
   Type type;
+  QString notes;
   QString imageFilename;
   QImage image;
   ImageMetadata metadata;

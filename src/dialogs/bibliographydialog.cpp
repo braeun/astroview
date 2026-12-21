@@ -9,9 +9,10 @@
 #include <QClipboard>
 #include <QFileDialog>
 #include <QMenu>
+#include <QMessageBox>
 #include <QSettings>
 
-BibliographyDialog::BibliographyDialog(QWidget *parent):QDialog(parent),
+BibliographyDialog::BibliographyDialog(QWidget *parent):QDialog(parent,Qt::Dialog|Qt::WindowMinMaxButtonsHint|Qt::WindowCloseButtonHint),
   ui(new Ui::BibliographyDialog)
 {
   ui->setupUi(this);
@@ -62,6 +63,11 @@ void BibliographyDialog::contextMenuRequested(const QPoint &pos)
 
 void BibliographyDialog::commitEntry()
 {
+  if (ui->keyField->text().isEmpty())
+  {
+    QMessageBox::warning(this,QApplication::applicationDisplayName(),"Key must not be empty!");
+    return;
+  }
   BibEntry e;
   e.setKey(ui->keyField->text());
   e.setType(static_cast<BibEntry::Type>(ui->typeBox->currentIndex()));
@@ -110,6 +116,10 @@ void BibliographyDialog::entrySelected(const QModelIndex& index)
     ui->publisherField->setText(e.getPublisher());
     ui->yearField->setText(e.getYear());
     ui->isbnField->setText(e.getIsbn());
+    if (QSettings().value(settings::bib_autocopy_insert,settings::bib_autocopy_insert_value).toBool())
+    {
+      copySelectedAsString();
+    }
   }
 }
 

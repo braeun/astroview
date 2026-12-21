@@ -2,7 +2,7 @@
  *                                                                              *
  * AstroView - metadata for the image                                           *
  *                                                                              *
- * modified: 2026-12-12                                                         *
+ * modified: 2026-12-21                                                         *
  *                                                                              *
  ********************************************************************************
  * Copyright (C) Harald Braeuning                                               *
@@ -39,6 +39,8 @@ public:
 
   ImageMetadata();
 
+  size_t getEntryCount() const;
+
   void setEntries(const std::map<QString,Entry>& map);
 
   const std::map<QString,Entry>& getEntries() const;
@@ -46,6 +48,8 @@ public:
   void addEntry(const QString& key, const QString& value, const QString& comment="");
 
   bool hasEntry(const QString& key);
+
+  void removeEntry(const QString& key);
 
   QString getValue(const QString& key) const;
 
@@ -65,6 +69,8 @@ public:
 
   QDateTime getObsDateTime() const;
 
+  const std::vector<QString>& getKeys() const;
+
   static const char* keyObject;
   static const char* keyInstrument;
   static const char* keyTelescope;
@@ -72,9 +78,11 @@ public:
   static const char* keyExpTime;
   static const char* keyDateObs;
   static const char* keyTimeObs;
-  static const char* keyFreeNotes;
 
 private:
+  void updateKeys();
+
+  std::vector<QString> keys;
   std::map<QString,Entry> entries;
   QStringList history;
 

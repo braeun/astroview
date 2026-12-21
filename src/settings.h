@@ -3,6 +3,8 @@
 
 namespace settings {
 
+extern const char* bib_autocopy_insert;
+extern bool bib_autocopy_insert_value;
 extern const char* bib_global;
 extern bool bib_global_value;
 extern const char* bib_global_file;

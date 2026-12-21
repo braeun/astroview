@@ -2,7 +2,7 @@
 #include "ui_annotationeditordialog.h"
 #include "../annotation.h"
 
-AnnotationEditorDialog::AnnotationEditorDialog(Annotation* annotation, QWidget *parent):QDialog(parent,Qt::Dialog|Qt::WindowMinMaxButtonsHint),
+AnnotationEditorDialog::AnnotationEditorDialog(Annotation* annotation, QWidget *parent):QDialog(parent,Qt::Dialog|Qt::WindowMinMaxButtonsHint|Qt::WindowCloseButtonHint),
   ui(new Ui::AnnotationEditorDialog),
   annotation(annotation)
 {

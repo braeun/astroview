@@ -22,13 +22,17 @@ public:
   void setProject(Project* project);
 
 private:
-  void contextMenuRequested(const QPoint &pos);
+  void tableContextMenuRequested(const QPoint &pos);
+  void notesContextMenuRequested(const QPoint &pos);
   void notesChanged();
   void editNotes();
+  void newEntry();
+  void deleteSelected();
 
   Ui::ProjectInfoFrame *ui;
   Project* project;
-  QMenu* contextMenu;
+  QMenu* notesContextMenu;
+  QMenu* tableContextMenu;
 
   static std::vector<const char*> standardKeys;
 };

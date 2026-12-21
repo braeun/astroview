@@ -35,6 +35,16 @@ Project::Type Project::getType() const
   return type;
 }
 
+void Project::setNotes(const QString& s)
+{
+  notes = s;
+}
+
+QString Project::getNotes() const
+{
+  return notes;
+}
+
 void Project::setImage(const QString& filename, const QImage& img, const ImageMetadata& data)
 {
   imageFilename = filename;

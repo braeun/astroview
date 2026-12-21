@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>597</width>
-    <height>556</height>
+    <height>567</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -102,6 +102,22 @@
            <widget class="QLineEdit" name="insertFormatField">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Field keys:&lt;/p&gt;&lt;p&gt;{author}&lt;/p&gt;&lt;p&gt;{title}&lt;/p&gt;&lt;p&gt;{journal}&lt;/p&gt;&lt;p&gt;{volume}&lt;/p&gt;&lt;p&gt;{pages}&lt;/p&gt;&lt;p&gt;{publisher}&lt;/p&gt;&lt;p&gt;{ year}&lt;/p&gt;&lt;p&gt;{isbn}&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupBox_10">
+         <property name="title">
+          <string>Options</string>
+         </property>
+         <layout class="QGridLayout" name="gridLayout_7">
+          <item row="0" column="0">
+           <widget class="QCheckBox" name="autoCopyBox">
+            <property name="text">
+             <string>automatically copy selected for insert</string>
             </property>
            </widget>
           </item>
@@ -639,7 +655,4 @@
    </hints>
   </connection>
  </connections>
- <buttongroups>
-  <buttongroup name="buttonGroup"/>
- </buttongroups>
 </ui>

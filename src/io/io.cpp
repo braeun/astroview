@@ -212,6 +212,7 @@ bool write(const QString& filename, const Project* project)
   nlohmann::json json;
   json["name"] = project->getName().toStdString();
   json["type"] = project->getType();
+  json["notes"] = project->getNotes().toStdString();
   json["annotations"] = write(project->getAnnotations());
   json["bibliography"] = write(project->getBibliography());
   if (project->getBodyCoordinates())
@@ -282,6 +283,16 @@ bool write(const QString& filename, const Project* project)
 
 
 
+// std::map<QString, QString> keyTranslations{
+//   { "OBJECT", ImageMetadata::keyObject },
+//   { "INSTRUME", ImageMetadata::keyInstrument },
+//   { "TELESCOP", ImageMetadata::keyTelescope },
+//   { "OBSERVER", ImageMetadata::keyObserver },
+//   { "EXPTIME", ImageMetadata::keyExpTime },
+//   { "DATE-OBS", ImageMetadata::keyDateObs },
+//   { "TIME-OBS", ImageMetadata::keyTimeObs },
+// };
+
 
 
 void read(const nlohmann::json& json, Annotations& annotations)
@@ -349,6 +360,10 @@ ImageMetadata readImageMetadata(const nlohmann::json& json)
     for (const auto& j : json.at("data"))
     {
       QString key = QString::fromStdString(j.value("key",""));
+      // if (keyTranslations.find(key) != keyTranslations.end())
+      // {
+      //   key = keyTranslations.at(key);
+      // }
       if (!key.isEmpty())
       {
         ImageMetadata::Entry entry;
@@ -436,6 +451,7 @@ std::unique_ptr<Project> read(const QString& filename)
     QString name = QString::fromStdString(json.at("name").get<std::string>());
     Project::Type type = json.value("type",Project::Type::Generic);
     auto project = std::make_unique<Project>(name,type);
+    project->setNotes(QString::fromStdString(json.value("notes","")));
     if (json.contains("annotations"))
     {
       read(json.at("annotations"),project->getAnnotations());

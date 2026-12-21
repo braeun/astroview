@@ -2,6 +2,7 @@
 #define FITSIO_H
 
 #include "imageiohandler.h"
+#include <map>
 
 namespace CCfits {
 class HDU;
@@ -26,6 +27,8 @@ private:
 
   QImage image;
   ImageMetadata metadata;
+
+  static std::map<QString,QString> keyTranslations;
 };
 
 #endif // FITSIO_H
