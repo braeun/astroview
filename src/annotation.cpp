@@ -1,8 +1,28 @@
+/********************************************************************************
+ *                                                                              *
+ * AstroView - annotations                                                      *
+ *                                                                              *
+ * modified: 2026-12-21                                                         *
+ *                                                                              *
+ ********************************************************************************
+ * Copyright (C) Harald Braeuning                                               *
+ ********************************************************************************
+ * This file is part of AstroView.                                              *
+ * AstroView is free software: you can redistribute it and/or modify it         *
+ * under the terms of the GNU General Public License as published by the Free   *
+ * Software Foundation, either version 3 of the License, or (at your option)    *
+ * any later version.                                                           *
+ * AstroView is distributed in the hope that it will be useful, but             *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+ * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for  *
+ * more details.                                                                *
+ * You should have received a copy of the GNU General Public License along with *
+ * AstroView. If not, see <https://www.gnu.org/licenses/>.                      *
+ ********************************************************************************/
+
 #include "annotation.h"
 
-Annotation::Annotation():
-  xOffsetText(10),
-  yOffsetText(-10)
+Annotation::Annotation()
 {
 }
 
@@ -11,26 +31,6 @@ Annotation::Annotation(const PixelCoordinate& pos, const QString& text):
   text(text)
 {
 }
-
-// int Annotation::getX() const
-// {
-//   return x;
-// }
-
-// void Annotation::setX(int v)
-// {
-//   x = v;
-// }
-
-// int Annotation::getY() const
-// {
-//   return y;
-// }
-
-// void Annotation::setY(int v)
-// {
-//   y = v;
-// }
 
 PixelCoordinate Annotation::getPosition() const
 {
@@ -202,6 +202,8 @@ Annotation& AnnotationLayer::operator[](size_t index)
 {
   return at(index);
 }
+
+
 
 
 

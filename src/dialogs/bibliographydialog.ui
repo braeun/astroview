@@ -98,7 +98,7 @@
           <number>2</number>
          </property>
          <item>
-          <widget class="QFrame" name="frame_2">
+          <widget class="QFrame" name="frame_3">
            <property name="frameShape">
             <enum>QFrame::Shape::NoFrame</enum>
            </property>

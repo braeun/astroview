@@ -1,3 +1,25 @@
+/********************************************************************************
+ *                                                                              *
+ * AstroView - application main window                                          *
+ *                                                                              *
+ * modified: 2026-12-21                                                         *
+ *                                                                              *
+ ********************************************************************************
+ * Copyright (C) Harald Braeuning                                               *
+ ********************************************************************************
+ * This file is part of AstroView.                                              *
+ * AstroView is free software: you can redistribute it and/or modify it         *
+ * under the terms of the GNU General Public License as published by the Free   *
+ * Software Foundation, either version 3 of the License, or (at your option)    *
+ * any later version.                                                           *
+ * AstroView is distributed in the hope that it will be useful, but             *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+ * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for  *
+ * more details.                                                                *
+ * You should have received a copy of the GNU General Public License along with *
+ * AstroView. If not, see <https://www.gnu.org/licenses/>.                      *
+ ********************************************************************************/
+
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "annotation.h"
@@ -248,6 +270,7 @@ void MainWindow::enableMenus()
   ui->actionBody_Coordinates->setEnabled(project.get());
   ui->actionSave->setEnabled(project.get());
   ui->actionSave_As->setEnabled(project.get());
+  ui->actionBody_Coordinates->setEnabled(project->getType()==Project::Moon);
   ui->actionShow_Body_Coordinates_Fit->setEnabled(project->getBodyCoordinates());
   ui->actionReset_image->setEnabled(project.get());
   ui->actionProject_Info->setEnabled(project.get());
@@ -612,6 +635,10 @@ void MainWindow::annotate()
     auto db = astrodb::Database::get();
     astrodb::BodyFeature f = db->getBodyFeatureTable()->getClosest("moon",lb.x,lb.y);
     a.setText(QString::fromStdString(f.getName()));
+    WorldCoordinate c;
+    c.x = f.getL();
+    c.y = f.getB();
+    a.setCoordinate(c);
 #endif
   }
   AnnotationDialog* d = new AnnotationDialog(a,this);

@@ -75,15 +75,16 @@ void reset_image(Project* project, const QString& imageFilename)
     {
       ImageMetadata data = handler->readMetadata();
       project->setImage(imageFilename,img,data);
+      spdlog::get(appLogger)->info("Reset image to {}",imageFilename.toStdString());
     }
     else
     {
-      spdlog::get(appLogger)->warn("Failed to read image: "+imageFilename.toStdString());
+      spdlog::get(appLogger)->warn("Failed to read image {}",imageFilename.toStdString());
     }
   }
   else
   {
-    spdlog::get(appLogger)->warn("Unknown image format: "+imageFilename.toStdString());
+    spdlog::get(appLogger)->warn("Unknown image format {}",imageFilename.toStdString());
   }
 }
 

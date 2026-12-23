@@ -2,7 +2,6 @@
 #define BODYCOORDINATES_H
 
 #include "../coordinates.h"
-#include <utility>
 #include <vector>
 
 class BodyCoordinates
