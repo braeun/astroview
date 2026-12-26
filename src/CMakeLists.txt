@@ -47,6 +47,9 @@ add_executable(astroview
   widgets/editorframe.h widgets/editorframe.cpp widgets/editorframe.ui
   dialogs/projecteditordialog.h dialogs/projecteditordialog.cpp dialogs/projecteditordialog.ui
   dialogs/imagemetadataentrydialog.h dialogs/imagemetadataentrydialog.cpp dialogs/imagemetadataentrydialog.ui
+  analyze/plateconstants.h analyze/plateconstants.cpp
+  dialogs/fitplateconstantsdialog.h dialogs/fitplateconstantsdialog.cpp dialogs/fitplateconstantsdialog.ui
+  analyze/calibration.h analyze/calibration.cpp
 )
 
 target_compile_definitions(astroview PRIVATE ${VIEWER_DEF})

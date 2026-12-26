@@ -223,7 +223,7 @@ void ImageWidget::paintEvent(QPaintEvent* /*event*/)
     }
     p.restore();
 #endif
-    if (overlayGrid && project->getBodyCoordinates())
+    if (overlayGrid && project->getCalibration())
     {
       p.save();
       drawBodyGrid(p);
@@ -327,7 +327,7 @@ void ImageWidget::drawAnnotations(QPainter& p, int layer)
 void ImageWidget::drawBodyGrid(QPainter& p)
 {
   p.setPen(Qt::green);
-  auto bc = project->getBodyCoordinates();
+  auto bc = project->getCalibration();
   double delta = gridSpacing;
   for (double b=M_PI/2-delta;b>=-M_PI/2+delta;b-=delta)
   {

@@ -1,13 +1,15 @@
 #ifndef BODYCOORDINATES_H
 #define BODYCOORDINATES_H
 
-#include "../coordinates.h"
+#include "calibration.h"
 #include <vector>
 
-class BodyCoordinates
+class BodyCoordinates: public Calibration
 {
 public:
   BodyCoordinates(double radius, double l0=0.0, double b0=0.0);
+
+  virtual std::string getId() const override;
 
   double getL0() const;
 
@@ -26,10 +28,12 @@ public:
 
   int getImgWidth() const;
 
+  [[deprecated]]
   void setImgWidth(int w);
 
   int getImgHeight() const;
 
+  [[deprecated]]
   void setImgHeight(int h);
 
   bool getXNeg() const;
@@ -42,25 +46,29 @@ public:
 
   double getScale() const;
 
+  [[deprecated]]
   void setScale(double v);
 
   double getAngle() const;
 
+  [[deprecated]]
   void setAngle(double v);
 
   double getRms() const;
 
+  [[deprecated]]
   void setRms(double v);
 
   const std::vector<std::vector<double>>& getM() const;
 
+  [[deprecated]]
   void setM(const std::vector<std::vector<double>>& v);
 
-  PixelCoordinate toXY(double l, double b) const;
+  virtual PixelCoordinate toXY(double l, double b) const override;
 
-  WorldCoordinate fromXY(double x, double y) const;
+  virtual WorldCoordinate fromXY(double x, double y) const override;
 
-  bool isVisible(double l, double b) const;
+  bool isVisible(double l, double b) const override;
 
   /**
    * @brief fitScale
@@ -71,7 +79,16 @@ public:
    */
   bool fitScale(std::vector<PixelCoordinate>& screenxy, std::vector<WorldCoordinate>& lb, int w, int  h);
 
+  virtual QString getInfo() const override;
+
+  virtual nlohmann::json toJson() const override;
+
+  static std::unique_ptr<BodyCoordinates> fromJson(const nlohmann::json& json);
+
+  static const char* ID;
+
 private:
+  BodyCoordinates();
   WorldCoordinate toXY0(double l, double b) const;
 
   double l0;
@@ -85,7 +102,8 @@ private:
   double angle;
   double rms;
   /*
-   * 2D transformation matrix:
+   * 2D transformation matrix - maps the xy-coordinates of the orthographic
+   * projection in meters to the pixels in the image
    *
    * | a11 a12 tx |
    * | a21 a22 ty |

@@ -2,7 +2,7 @@
  *                                                                              *
  * AstroView - coordinates                                                      *
  *                                                                              *
- * modified: 2026-12-23                                                         *
+ * modified: 2026-12-24                                                         *
  *                                                                              *
  ********************************************************************************
  * Copyright (C) Harald Braeuning                                               *
@@ -20,6 +20,7 @@
  * AstroView. If not, see <https://www.gnu.org/licenses/>.                      *
  ********************************************************************************/
 
+#include "coordinates.h"
 #include <cmath>
 #include <iomanip>
 #include <sstream>
@@ -56,6 +57,11 @@ double angleFromString(std::string s)
   return a * M_PI / 180.0;
 }
 
+double hourAngleFromString(std::string s)
+{
+  return angleFromString(s) * 15.0;
+}
+
 std::string angleToString(double a, int precision)
 {
   a *= 180.0 / M_PI;
@@ -84,9 +90,27 @@ std::string angleToString(double a, int precision)
   return os.str();
 }
 
+std::string hourAngleToString(double a, int precision)
+{
+  a /= 15.0;
+  return angleToString(a,precision);
+}
+
+double distance(const PixelCoordinate& c0, const PixelCoordinate& c)
+{
+  int dx = c0.x - c.x;
+  int dy = c0.y - c.y;
+  return std::sqrt(dx*dx+dy*dy);
+}
+
+double distance(const WorldCoordinate& c0, const WorldCoordinate& c)
+{
+  return distance(c0.x,c0.y,c.x,c.y);
+}
+
 double distance(double l0, double b0, double l, double b)
 {
-  double v = std::sin(b0) * std::sin(b) + std::cos(b0) * std::cos(b) * cos(l-l0);
+  double v = std::sin(b0) * std::sin(b) + std::cos(b0) * std::cos(b) * std::cos(l-l0);
   return std::acos(v);
 }
 

@@ -124,11 +124,19 @@ void DisplayFrame::cursorMoved(int x, int y)
     }
   }
   ui->cursorLabel->setText(txt);
-  if (project && project->getBodyCoordinates())
+  if (project && project->getCalibration())
   {
-    auto lb = project->getBodyCoordinates()->fromXY(x,y);
-    QString txt = "Lo: " + QString::fromStdString(coordinates::angleToString(lb.x)) + " La: " + QString::fromStdString(coordinates::angleToString(lb.y));
+    auto lb = project->getCalibration()->fromXY(x,y);
+    QString txt;
+    if (project->getType() == Project::Type::DeepSky)
+      txt = "RA: " + QString::fromStdString(coordinates::hourAngleToString(lb.x)) + " De: " + QString::fromStdString(coordinates::angleToString(lb.y));
+    else
+      txt = "Lo: " + QString::fromStdString(coordinates::angleToString(lb.x)) + " La: " + QString::fromStdString(coordinates::angleToString(lb.y));
     ui->coordinatesLabel->setText(txt);
+  }
+  else
+  {
+    ui->coordinatesLabel->setText("Not Available");
   }
 }
 

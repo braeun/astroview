@@ -3,6 +3,8 @@
 #include "json.hpp"
 #include "../project.h"
 #include "../settings.h"
+#include "../analyze/bodycoordinates.h"
+#include "../analyze/plateconstants.h"
 #include "../bib/bibliography.h"
 #include <spdlog/spdlog.h>
 #include <unistd.h>
@@ -182,30 +184,30 @@ nlohmann::json write(const Bibliography& bib)
   return json;
 }
 
-nlohmann::json write(const BodyCoordinates* bc)
-{
-  nlohmann::json json;
-  json["l0"] = bc->getL0();
-  json["b0"] = bc->getB0();
-  json["r"] = bc->getR();
-  json["imgwidth"] = bc->getImgWidth();
-  json["imgheight"] = bc->getImgHeight();
-  json["xneg"] = bc->getXNeg();
-  json["yneg"] = bc->getYNeg();
-  json["scale"] = bc->getScale();
-  json["angle"] = bc->getAngle();
-  json["rms"] = bc->getRms();
-  auto m = bc->getM();
-  nlohmann::json jm;
-  jm.push_back(m[0][0]);
-  jm.push_back(m[0][1]);
-  jm.push_back(m[0][2]);
-  jm.push_back(m[1][0]);
-  jm.push_back(m[1][1]);
-  jm.push_back(m[1][2]);
-  json["m"] = jm;
-  return json;
-}
+// nlohmann::json write(const BodyCoordinates* bc)
+// {
+//   nlohmann::json json;
+//   json["l0"] = bc->getL0();
+//   json["b0"] = bc->getB0();
+//   json["r"] = bc->getR();
+//   json["imgwidth"] = bc->getImgWidth();
+//   json["imgheight"] = bc->getImgHeight();
+//   json["xneg"] = bc->getXNeg();
+//   json["yneg"] = bc->getYNeg();
+//   json["scale"] = bc->getScale();
+//   json["angle"] = bc->getAngle();
+//   json["rms"] = bc->getRms();
+//   auto m = bc->getM();
+//   nlohmann::json jm;
+//   jm.push_back(m[0][0]);
+//   jm.push_back(m[0][1]);
+//   jm.push_back(m[0][2]);
+//   jm.push_back(m[1][0]);
+//   jm.push_back(m[1][1]);
+//   jm.push_back(m[1][2]);
+//   json["m"] = jm;
+//   return json;
+// }
 
 bool write(const QString& filename, const Project* project)
 {
@@ -216,9 +218,9 @@ bool write(const QString& filename, const Project* project)
   json["notes"] = project->getNotes().toStdString();
   json["annotations"] = write(project->getAnnotations());
   json["bibliography"] = write(project->getBibliography());
-  if (project->getBodyCoordinates())
+  if (project->getCalibration())
   {
-    json["bodycoordinates"] = write(project->getBodyCoordinates());
+    json[project->getCalibration()->getId()] = project->getCalibration()->toJson();
   }
   nlohmann::json ji;
   ji["filename"] = project->getImageFilename().toStdString();
@@ -401,30 +403,30 @@ void read(nlohmann::json json, Bibliography& bib)
   }
 }
 
-std::unique_ptr<BodyCoordinates> readBodyCoordinates(const nlohmann::json& json)
-{
-  double r = json.value("r",0.0);
-  double l0 = json.value("l0",0.0);
-  double b0 = json.value("b0",0.0);
-  auto bc = std::make_unique<BodyCoordinates>(r,l0,b0);
-  bc->setImgWidth(json.value("imgwidth",0));
-  bc->setImgHeight(json.value("imgheight",0));
-  bc->setXNeg(json.value("xneg",false));
-  bc->setYNeg(json.value("yneg",false));
-  bc->setScale(json.value("scale",0.0));
-  bc->setAngle(json.value("angle",0.0));
-  bc->setRms(json.value("rms",0.0));
-  std::vector<std::vector<double>> m{{1,0,0},{0,1,0}};
-  auto tmp = json["m"];
-  m[0][0] = tmp[0].get<double>();
-  m[0][1] = tmp[1].get<double>();
-  m[0][2] = tmp[2].get<double>();
-  m[1][0] = tmp[3].get<double>();
-  m[1][1] = tmp[4].get<double>();
-  m[1][2] = tmp[5].get<double>();
-  bc->setM(m);
-  return bc;
-}
+// std::unique_ptr<BodyCoordinates> readBodyCoordinates(const nlohmann::json& json)
+// {
+//   double r = json.value("r",0.0);
+//   double l0 = json.value("l0",0.0);
+//   double b0 = json.value("b0",0.0);
+//   auto bc = std::make_unique<BodyCoordinates>(r,l0,b0);
+//   bc->setImgWidth(json.value("imgwidth",0));
+//   bc->setImgHeight(json.value("imgheight",0));
+//   bc->setXNeg(json.value("xneg",false));
+//   bc->setYNeg(json.value("yneg",false));
+//   bc->setScale(json.value("scale",0.0));
+//   bc->setAngle(json.value("angle",0.0));
+//   bc->setRms(json.value("rms",0.0));
+//   std::vector<std::vector<double>> m{{1,0,0},{0,1,0}};
+//   auto tmp = json["m"];
+//   m[0][0] = tmp[0].get<double>();
+//   m[0][1] = tmp[1].get<double>();
+//   m[0][2] = tmp[2].get<double>();
+//   m[1][0] = tmp[3].get<double>();
+//   m[1][1] = tmp[4].get<double>();
+//   m[1][2] = tmp[5].get<double>();
+//   bc->setM(m);
+//   return bc;
+// }
 
 std::unique_ptr<Project> read(const QString& filename)
 {
@@ -461,10 +463,15 @@ std::unique_ptr<Project> read(const QString& filename)
     {
       read(json.at("bibliography"),project->getBibliography());
     }
-    if (json.contains("bodycoordinates"))
+    if (json.contains(BodyCoordinates::ID))
     {
-      auto bc = readBodyCoordinates(json.at("bodycoordinates"));
-      project->setBodyCoordinates(std::move(bc));
+      auto bc = BodyCoordinates::fromJson(json.at(BodyCoordinates::ID));
+      project->setCalibration(std::move(bc));
+    }
+    else if (json.contains(PlateConstants::ID))
+    {
+      auto pc = PlateConstants::fromJson(json.at(PlateConstants::ID));
+      project->setCalibration(std::move(pc));
     }
     if (json.contains("image"))
     {

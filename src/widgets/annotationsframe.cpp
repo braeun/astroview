@@ -61,8 +61,9 @@ AnnotationsFrame::~AnnotationsFrame()
   delete ui;
 }
 
-void AnnotationsFrame::setAnnotations(Annotations* a)
+void AnnotationsFrame::setAnnotations(Project::Type type, Annotations* a)
 {
+  projectType = type;
   annotations = a;
   update();
 }
@@ -188,6 +189,16 @@ void AnnotationsFrame::layerChanged()
     if (currentLayer >= 0)
     {
       const AnnotationLayer& layer = annotations->getLayer(currentLayer);
+      if (projectType == Project::Type::DeepSky)
+      {
+        ui->annotationsTableWidget->horizontalHeaderItem(2)->setText("RA");
+        ui->annotationsTableWidget->horizontalHeaderItem(3)->setText("De");
+      }
+      else
+      {
+        ui->annotationsTableWidget->horizontalHeaderItem(2)->setText("Lo");
+        ui->annotationsTableWidget->horizontalHeaderItem(3)->setText("La");
+      }
       // ui->activeBox->setChecked(layer.isActive());
       ui->annotationsTableWidget->setRowCount(layer.size());
       int row = 0;
@@ -195,7 +206,14 @@ void AnnotationsFrame::layerChanged()
       {
         ui->annotationsTableWidget->setItem(row,0,new QTableWidgetItem(QString::number(a.getPosition().x)));
         ui->annotationsTableWidget->setItem(row,1,new QTableWidgetItem(QString::number(a.getPosition().y)));
-        ui->annotationsTableWidget->setItem(row,2,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().x,1)):""));
+        if (projectType == Project::DeepSky)
+        {
+          ui->annotationsTableWidget->setItem(row,2,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::hourAngleToString(a.getCoordinate().value().x,1)):""));
+        }
+        else
+        {
+          ui->annotationsTableWidget->setItem(row,2,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().x,1)):""));
+        }
         ui->annotationsTableWidget->setItem(row,3,new QTableWidgetItem(a.getCoordinate().has_value()?QString::fromStdString(coordinates::angleToString(a.getCoordinate().value().y,1)):""));
         ui->annotationsTableWidget->setItem(row,4,new QTableWidgetItem(a.getText()));
         ++row;
@@ -365,7 +383,14 @@ void AnnotationsFrame::cellChanged(int row, int col)
         else
         {
           WorldCoordinate w = a.getCoordinate().value_or(WorldCoordinate());
-          w.x = coordinates::angleFromString(s.toStdString());
+          if (projectType == Project::Type::DeepSky)
+          {
+            w.x = coordinates::hourAngleFromString(s.toStdString());
+          }
+          else
+          {
+            w.x = coordinates::angleFromString(s.toStdString());
+          }
           a.setCoordinate(w);
         }
         break;

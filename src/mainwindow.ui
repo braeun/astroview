@@ -113,7 +113,9 @@
      <string>Analyse</string>
     </property>
     <addaction name="actionBody_Coordinates"/>
-    <addaction name="actionShow_Body_Coordinates_Fit"/>
+    <addaction name="actionFit_Plate_Constants"/>
+    <addaction name="separator"/>
+    <addaction name="actionShow_Fit_Info"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuEdit"/>
@@ -238,12 +240,12 @@
     <string>Save As...</string>
    </property>
   </action>
-  <action name="actionShow_Body_Coordinates_Fit">
+  <action name="actionShow_Fit_Info">
    <property name="enabled">
     <bool>false</bool>
    </property>
    <property name="text">
-    <string>Show Body Coordinates Fit...</string>
+    <string>Show Fit Info...</string>
    </property>
   </action>
   <action name="actionProject_Info">
@@ -273,6 +275,14 @@
    </property>
    <property name="text">
     <string>Bibliography...</string>
+   </property>
+  </action>
+  <action name="actionFit_Plate_Constants">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Fit Plate Constants...</string>
    </property>
   </action>
  </widget>

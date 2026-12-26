@@ -93,13 +93,13 @@ const Bibliography& Project::getBibliography() const
 }
 
 
-void Project::setBodyCoordinates(std::unique_ptr<BodyCoordinates> c)
+void Project::setCalibration(std::unique_ptr<Calibration> c)
 {
-  bodyCoordinates = std::move(c);
+  calibration = std::move(c);
 }
 
-const BodyCoordinates* Project::getBodyCoordinates() const
+const Calibration* Project::getCalibration() const
 {
-  return bodyCoordinates.get();
+  return calibration.get();
 }
 

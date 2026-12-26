@@ -2,7 +2,7 @@
  *                                                                              *
  * AstroView - application main window                                          *
  *                                                                              *
- * modified: 2026-12-21                                                         *
+ * modified: 2026-12-24                                                         *
  *                                                                              *
  ********************************************************************************
  * Copyright (C) Harald Braeuning                                               *
@@ -82,7 +82,8 @@ private:
   void resetImage();
   void preferences();
   void fitBodyCoordinates();
-  void showBodyCoordinatesFit();
+  void showCalibrationInfo();
+  void fitPlateConstants();
   void openDatabaseDialog();
   void openBibliographyDialog();
   void screenshot();

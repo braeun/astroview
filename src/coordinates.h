@@ -46,9 +46,33 @@ struct PixelCoordinate
 
 namespace coordinates {
 
+/**
+ * @brief Convert a string to an angle.
+ *
+ * The String may be in the form d[:m[:s]] where the last value may be a
+ * floating point number.
+ * @param s the string
+ * @return the angle in radian
+ */
 extern double angleFromString(std::string s);
 
+/**
+ * @brief Convert a string to an hour angle.
+ *
+ * The String may be in the form h[:m[:s]] where the last value may be a
+ * floating point number.
+ * @param s the string
+ * @return the angle in radian
+ */
+extern double hourAngleFromString(std::string s);
+
 extern std::string angleToString(double a, int precision=0);
+
+extern std::string hourAngleToString(double a, int precision=0);
+
+extern double distance(const PixelCoordinate& c0, const PixelCoordinate& c);
+
+extern double distance(const WorldCoordinate& c0, const WorldCoordinate& c);
 
 extern double distance(double l0, double b0, double l, double b);
 

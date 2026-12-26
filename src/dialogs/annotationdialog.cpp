@@ -2,14 +2,29 @@
 #include "ui_annotationdialog.h"
 #include "../coordinates.h"
 
-AnnotationDialog::AnnotationDialog(const Annotation& a, QWidget *parent):QDialog(parent),
-  ui(new Ui::AnnotationDialog)
+AnnotationDialog::AnnotationDialog(Project::Type projectType, const Annotation& a, QWidget *parent):QDialog(parent),
+  ui(new Ui::AnnotationDialog),
+  projectType(projectType)
 {
   ui->setupUi(this);
   ui->xLabel->setText(QString::number(a.getPosition().x));
   ui->yLabel->setText(QString::number(a.getPosition().y));
   ui->textField->setText(a.getText());
   ui->notesField->setPlainText(a.getNotes());
+  switch (projectType)
+  {
+    case Project::Moon:
+      ui->xWorldLabel->setText("Lo:");
+      ui->yWorldLabel->setText("La:");
+      break;
+    case Project::DeepSky:
+      ui->xWorldLabel->setText("RA:");
+      ui->yWorldLabel->setText("De:");
+      break;
+    default:
+      break;
+  }
+
   auto c = a.getCoordinate();
   if (c.has_value())
   {
@@ -40,7 +55,14 @@ std::optional<WorldCoordinate> AnnotationDialog::getCoordinate() const
     return std::optional<WorldCoordinate>();
   }
   WorldCoordinate c;
-  c.x = coordinates::angleFromString(ui->xWorldField->text().toStdString());
+  if (projectType == Project::DeepSky)
+  {
+    c.x = coordinates::hourAngleFromString(ui->xWorldField->text().toStdString());
+  }
+  else
+  {
+    c.x = coordinates::angleFromString(ui->xWorldField->text().toStdString());
+  }
   c.y = coordinates::angleFromString(ui->yWorldField->text().toStdString());
   return c;
 }

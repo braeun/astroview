@@ -2,7 +2,7 @@
  *                                                                              *
  * AstroView - application main window                                          *
  *                                                                              *
- * modified: 2026-12-21                                                         *
+ * modified: 2026-12-24                                                         *
  *                                                                              *
  ********************************************************************************
  * Copyright (C) Harald Braeuning                                               *
@@ -26,11 +26,13 @@
 #include "coordinates.h"
 #include "settings.h"
 #include "analyze/bodycoordinates.h"
+#include "analyze/plateconstants.h"
 #include "dialogs/aboutdialog.h"
 #include "dialogs/annotationdialog.h"
 #include "dialogs/bibliographydialog.h"
 #include "dialogs/configurationdialog.h"
 #include "dialogs/fitbodycoordinatesdialog.h"
+#include "dialogs/fitplateconstantsdialog.h"
 #include "dialogs/newprojectdialog.h"
 #include "dialogs/projectinfodialog.h"
 #include "dialogs/textinfodialog.h"
@@ -121,7 +123,8 @@ MainWindow::MainWindow(QWidget *parent):QMainWindow(parent),
   connect(ui->actionReset_image,&QAction::triggered,this,&MainWindow::resetImage);
   connect(ui->actionPreferences,&QAction::triggered,this,&MainWindow::preferences);
   connect(ui->actionBody_Coordinates,&QAction::triggered,this,&MainWindow::fitBodyCoordinates);
-  connect(ui->actionShow_Body_Coordinates_Fit,&QAction::triggered,this,&MainWindow::showBodyCoordinatesFit);
+  connect(ui->actionShow_Fit_Info,&QAction::triggered,this,&MainWindow::showCalibrationInfo);
+  connect(ui->actionFit_Plate_Constants,&QAction::triggered,this,&MainWindow::fitPlateConstants);
   connect(ui->actionDatabase,&QAction::triggered,this,&MainWindow::openDatabaseDialog);
   connect(ui->actionBibliography,&QAction::triggered,this,&MainWindow::openBibliographyDialog);
   connect(ui->actionScreenshot,&QAction::triggered,this,&MainWindow::screenshot);
@@ -271,7 +274,8 @@ void MainWindow::enableMenus()
   ui->actionSave->setEnabled(project.get());
   ui->actionSave_As->setEnabled(project.get());
   ui->actionBody_Coordinates->setEnabled(project->getType()==Project::Moon);
-  ui->actionShow_Body_Coordinates_Fit->setEnabled(project->getBodyCoordinates());
+  ui->actionShow_Fit_Info->setEnabled(project->getCalibration());
+  ui->actionFit_Plate_Constants->setEnabled(project->getType()==Project::DeepSky);
   ui->actionReset_image->setEnabled(project.get());
   ui->actionProject_Info->setEnabled(project.get());
 }
@@ -282,7 +286,7 @@ void MainWindow::closeProject()
   {
     if (bibliographyDialog) bibliographyDialog->setBibliography(nullptr);
     displayFrame->displayProject(nullptr);
-    annotationsFrame->setAnnotations(nullptr);
+    annotationsFrame->setAnnotations(Project::Type::Generic,nullptr);
     projectInfoFrame->setProject(nullptr);
     project.reset();
   }
@@ -300,7 +304,7 @@ void MainWindow::create()
     if (project)
     {
       displayFrame->displayProject(project.get());
-      annotationsFrame->setAnnotations(&project->getAnnotations());
+      annotationsFrame->setAnnotations(project->getType(),&project->getAnnotations());
       projectInfoFrame->setProject(project.get());
       if (bibliographyDialog) bibliographyDialog->setBibliography(&project->getBibliography());
     }
@@ -362,7 +366,7 @@ void MainWindow::open(const QString& fn)
   projectLabel->setText(fn);
   updateRecentFilesMenu();
   displayFrame->displayProject(project.get());
-  annotationsFrame->setAnnotations(&project->getAnnotations());
+  annotationsFrame->setAnnotations(project->getType(),&project->getAnnotations());
   projectInfoFrame->setProject(project.get());
   if (bibliographyDialog) bibliographyDialog->setBibliography(&project->getBibliography());
 }
@@ -512,31 +516,48 @@ void MainWindow::fitBodyCoordinates()
     auto bc = std::make_unique<BodyCoordinates>(d->getRadius(),d->getL0(),d->getB0());
     if (bc->fitScale(xy,lb,project->getImage().width(),project->getImage().height()))
     {
-      project->setBodyCoordinates(std::move(bc));
-      ui->actionShow_Body_Coordinates_Fit->setEnabled(true);
+      project->setCalibration(std::move(bc));
+      ui->actionShow_Fit_Info->setEnabled(true);
       imageWidget->update();
     }
   }
   d->deleteLater();
 }
 
-void MainWindow::showBodyCoordinatesFit()
+void MainWindow::showCalibrationInfo()
 {
   TextInfoDialog* d = new TextInfoDialog(this);
-  auto bc = project->getBodyCoordinates();
-  d->setTitle("Body Coordinates Fit");
-  QString txt;
-  QTextStream s(&txt,QTextStream::WriteOnly);
-  s << "Body Data:" << Qt::endl;
-  s << "  L0: " << coordinates::angleToString(bc->getL0()).c_str() << Qt::endl;
-  s << "  B0: " << coordinates::angleToString(bc->getB0()).c_str() << Qt::endl;
-  s << "   R: " << bc->getR() << " m" << Qt::endl;
-  s << "Fit:" << Qt::endl;
-  s << "  Scale: " << bc->getScale() << "px/m" << Qt::endl;
-  s << "  Angle: " << bc->getAngle()*180.0/M_PI << "°" << Qt::endl;
-  s << "    RMS: " << bc->getRms() << "px/m" << Qt::endl;
-  d->setText(txt);
+  d->setTitle("Calibration");
+  auto cal = project->getCalibration();
+  d->setText(cal->getInfo());
   d->exec();
+  d->deleteLater();
+}
+
+void MainWindow::fitPlateConstants()
+{
+  FitPlateConstantsDialog* d = new FitPlateConstantsDialog(project->getAnnotations().getLayerNames(),this);
+  if (d->exec())
+  {
+    std::vector<PixelCoordinate> xy;
+    std::vector<WorldCoordinate> lb;
+    for (const Annotation& a : project->getAnnotations().getLayer(d->getLayer()).getAll())
+    {
+      if (a.getCoordinate().has_value())
+      {
+        xy.push_back(a.getPosition());
+        lb.push_back(a.getCoordinate().value());
+      }
+    }
+    double pixelsize = d->getPixelSize();
+    auto pc = std::make_unique<PlateConstants>();
+    if (pc->fit(xy,lb,project->getImage().width(),project->getImage().height(),pixelsize))
+    {
+      project->setCalibration(std::move(pc));
+      ui->actionShow_Fit_Info->setEnabled(true);
+      imageWidget->update();
+    }
+  }
   d->deleteLater();
 }
 
@@ -627,9 +648,9 @@ void MainWindow::showImageContextMenu(QPoint ipos, QPoint mpos)
 void MainWindow::annotate()
 {
   Annotation a({.x=lastImagePos.x(),.y=lastImagePos.y()},"");
-  if (project->getBodyCoordinates())
+  if (project->getCalibration())
   {
-    auto lb = project->getBodyCoordinates()->fromXY(lastImagePos.x(),lastImagePos.y());
+    auto lb = project->getCalibration()->fromXY(lastImagePos.x(),lastImagePos.y());
     a.setCoordinate(lb);
 #ifdef HAVE_ASTRODB
     auto db = astrodb::Database::get();
@@ -641,7 +662,7 @@ void MainWindow::annotate()
     a.setCoordinate(c);
 #endif
   }
-  AnnotationDialog* d = new AnnotationDialog(a,this);
+  AnnotationDialog* d = new AnnotationDialog(project->getType(),a,this);
   if (d->exec())
   {
     a.setText(d->getText());

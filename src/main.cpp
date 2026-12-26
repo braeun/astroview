@@ -2,7 +2,7 @@
  *                                                                              *
  * AstroView - application startup                                              *
  *                                                                              *
- * modified: 2026-12-21                                                         *
+ * modified: 2026-12-26                                                         *
  *                                                                              *
  ********************************************************************************
  * Copyright (C) Harald Braeuning                                               *
@@ -64,30 +64,33 @@ void configureLoggers()
   level = static_cast<spdlog::level::level_enum>(settings.value(settings::log_level_widget,settings::log_level_widget_value).toInt());
   qt_sink->set_level(level);
   sinks.push_back(qt_sink);
-  int filetype = settings.value(settings::log_filetype,settings::log_filetype_value).toInt();
-  std::string filename = settings.value(settings::log_filename,settings::log_filename_value).toString().toStdString();
-  std::shared_ptr<spdlog::sinks::sink> sink;
-  if (filetype == 0)
+  level = static_cast<spdlog::level::level_enum>(settings.value(settings::log_level_file,settings::log_level_file_value).toInt());
+  if (level != spdlog::level::level_enum::off)
   {
-    sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(filename);
-  }
-  else if (filetype == 1)
-  {
-    std::size_t maxsize = settings.value(settings::log_maxfilesize,settings::log_maxfilesize_value).toLongLong();
-    std::size_t maxcnt = settings.value(settings::log_maxfiles,settings::log_maxfiles_value).toLongLong();
-    sink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(filename,maxsize,maxcnt);
-  }
-  else if (filetype == 2)
-  {
-    std::size_t h = settings.value(settings::log_rot_hour,settings::log_rot_hour_value).toInt();
-    std::size_t m = settings.value(settings::log_rot_minute,settings::log_rot_minute_value).toInt();
-    sink = std::make_shared<spdlog::sinks::daily_file_sink_mt>(filename,h,m);
-  }
-  if (sink)
-  {
-    level = static_cast<spdlog::level::level_enum>(settings.value(settings::log_level_file,settings::log_level_file_value).toInt());
-    sink->set_level(level);
-    sinks.push_back(sink);
+    int filetype = settings.value(settings::log_filetype,settings::log_filetype_value).toInt();
+    std::string filename = settings.value(settings::log_filename,settings::log_filename_value).toString().toStdString();
+    std::shared_ptr<spdlog::sinks::sink> sink;
+    if (filetype == 0)
+    {
+      sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(filename);
+    }
+    else if (filetype == 1)
+    {
+      std::size_t maxsize = settings.value(settings::log_maxfilesize,settings::log_maxfilesize_value).toLongLong();
+      std::size_t maxcnt = settings.value(settings::log_maxfiles,settings::log_maxfiles_value).toLongLong();
+      sink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(filename,maxsize,maxcnt);
+    }
+    else if (filetype == 2)
+    {
+      std::size_t h = settings.value(settings::log_rot_hour,settings::log_rot_hour_value).toInt();
+      std::size_t m = settings.value(settings::log_rot_minute,settings::log_rot_minute_value).toInt();
+      sink = std::make_shared<spdlog::sinks::daily_file_sink_mt>(filename,h,m);
+    }
+    if (sink)
+    {
+      sink->set_level(level);
+      sinks.push_back(sink);
+    }
   }
   dist_sink->set_sinks(sinks);
 }

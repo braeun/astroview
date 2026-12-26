@@ -2,6 +2,7 @@
 #define ANNOTATIONDIALOG_H
 
 #include "../annotation.h"
+#include "../project.h"
 #include <QDialog>
 
 class Annotation;
@@ -12,7 +13,7 @@ class AnnotationDialog : public QDialog
 {
   Q_OBJECT
 public:
-  explicit AnnotationDialog(const Annotation& a, QWidget *parent = nullptr);
+  explicit AnnotationDialog(Project::Type projectType, const Annotation& a, QWidget *parent = nullptr);
   ~AnnotationDialog();
 
   QString getText() const;
@@ -23,6 +24,7 @@ public:
 
 private:
   Ui::AnnotationDialog *ui;
+  Project::Type projectType;
 };
 
 #endif // ANNOTATIONDIALOG_H

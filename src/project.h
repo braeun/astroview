@@ -3,7 +3,7 @@
 
 #include "annotation.h"
 #include "imagemetadata.h"
-#include "analyze/bodycoordinates.h"
+#include "analyze/calibration.h"
 #include "bib/bibliography.h"
 #include <QImage>
 #include <QString>
@@ -53,9 +53,9 @@ public:
 
   const Bibliography& getBibliography() const;
 
-  void setBodyCoordinates(std::unique_ptr<BodyCoordinates> c);
+  void setCalibration(std::unique_ptr<Calibration> c);
 
-  const BodyCoordinates* getBodyCoordinates() const;
+  const Calibration* getCalibration() const;
 
   explicit operator bool() { return !image.isNull(); }
 
@@ -71,7 +71,7 @@ private:
   QImage image;
   ImageMetadata metadata;
   Annotations annotations;
-  std::unique_ptr<BodyCoordinates> bodyCoordinates;
+  std::unique_ptr<Calibration> calibration;
   Bibliography bib;
 };
 

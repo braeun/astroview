@@ -1,6 +1,7 @@
 #ifndef ANNOTATIONSFRAME_H
 #define ANNOTATIONSFRAME_H
 
+#include "../project.h"
 #include <QFrame>
 
 class Annotations;
@@ -18,7 +19,7 @@ public:
   explicit AnnotationsFrame(QWidget *parent = nullptr);
   ~AnnotationsFrame();
 
-  void setAnnotations(Annotations* a);
+  void setAnnotations(Project::Type type, Annotations* a);
 
   void update();
 
@@ -45,6 +46,7 @@ private:
   // void notesChanged();
 
   Ui::AnnotationsFrame *ui;
+  Project::Type projectType;
   Annotations* annotations;
   QMenu* contextMenu;
   QList<QAction*> moveActions;
